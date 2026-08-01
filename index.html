@@ -1,0 +1,6649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#08090b"
+  >
+
+  <meta
+    name="description"
+    content="Interactive practice app for 45-45-90 and 30-60-90 special right triangles."
+  >
+
+  <title>
+    Special Triangle Arena | Hulagpos Tutorials
+  </title>
+
+  <style>
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+:root {
+  --black: #08090b;
+  --black-soft: #101216;
+  --panel: rgba(19, 21, 26, 0.9);
+  --panel-solid: #15171c;
+  --panel-light: #1d2026;
+
+  --yellow: #ffd500;
+  --yellow-bright: #ffe45c;
+  --yellow-soft: rgba(255, 213, 0, 0.12);
+  --yellow-border: rgba(255, 213, 0, 0.42);
+
+  --white: #f8f8f3;
+  --muted: #a9adb7;
+  --muted-dark: #707580;
+
+  --green: #46e59a;
+  --green-soft: rgba(70, 229, 154, 0.12);
+
+  --red: #ff5d68;
+  --red-soft: rgba(255, 93, 104, 0.12);
+
+  --blue: #67c8ff;
+
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+
+  --font-title: "Archivo Black", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--white);
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(255, 213, 0, 0.1),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 95% 25%,
+      rgba(103, 200, 255, 0.08),
+      transparent 28rem
+    ),
+    var(--black);
+  font-family: var(--font-body);
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(255, 213, 0, 0.45);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   APP SHELL
+========================================================= */
+
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.background-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  opacity: 0.23;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    );
+  background-size: 42px 42px;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.9),
+      transparent 90%
+    );
+}
+
+.floating-shape {
+  position: fixed;
+  z-index: -3;
+  width: 320px;
+  height: 320px;
+  border: 2px solid rgba(255, 213, 0, 0.08);
+  pointer-events: none;
+}
+
+.shape-one {
+  top: 12%;
+  right: -140px;
+  transform: rotate(22deg);
+}
+
+.shape-two {
+  bottom: 5%;
+  left: -180px;
+  border-color: rgba(103, 200, 255, 0.06);
+  transform: rotate(53deg);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.main-header {
+  width: min(1380px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 28px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-icon {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+  border-radius: 18px;
+  background: var(--yellow-soft);
+}
+
+.brand-icon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.brand-kicker {
+  margin: 0 0 3px;
+  color: var(--yellow);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.brand-subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.header-button,
+.primary-button,
+.secondary-button,
+.danger-button,
+.settings-button,
+.text-button,
+.icon-button {
+  border: 0;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.header-button {
+  min-height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  font-weight: 800;
+}
+
+.header-button > span:first-child {
+  color: var(--yellow);
+  font-size: 1.25rem;
+}
+
+.header-button:hover {
+  border-color: var(--yellow-border);
+  background: var(--yellow-soft);
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   GENERAL
+========================================================= */
+
+.main-content {
+  width: min(1380px, calc(100% - 36px));
+  margin: 0 auto;
+  padding-bottom: 60px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: screenFade 260ms ease both;
+}
+
+@keyframes screenFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--yellow);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: var(--yellow);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero-section {
+  margin-top: 14px;
+  padding: clamp(26px, 5vw, 64px);
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(360px, 0.85fr);
+  align-items: center;
+  gap: clamp(30px, 6vw, 90px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 213, 0, 0.055),
+      transparent 45%
+    ),
+    rgba(14, 16, 20, 0.82);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.hero-copy h2 {
+  max-width: 840px;
+  margin: 18px 0;
+  font-family: var(--font-title);
+  font-size: clamp(2.35rem, 6vw, 5.7rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.hero-copy h2 span {
+  display: block;
+  color: var(--yellow);
+}
+
+.hero-copy > p {
+  max-width: 690px;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  line-height: 1.75;
+}
+
+.hero-rules {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rule-pill {
+  min-height: 44px;
+  padding: 8px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rule-number {
+  color: var(--yellow);
+  font-weight: 900;
+}
+
+.rule-pill.danger .rule-number {
+  color: var(--red);
+}
+
+.hero-diagram-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.012)
+    );
+}
+
+.mini-diagram-switch {
+  padding: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.mini-switch {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.mini-switch.active {
+  color: var(--black);
+  background: var(--yellow);
+}
+
+.hero-diagram {
+  min-height: 330px;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.hero-diagram svg {
+  width: min(100%, 390px);
+  height: auto;
+}
+
+.diagram-caption {
+  padding: 13px 15px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+
+.diagram-caption strong {
+  color: var(--yellow);
+}
+
+/* =========================================================
+   MAIN SETUP
+========================================================= */
+
+.main-setup-card {
+  max-width: 980px;
+  margin: 24px auto 0;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.section-heading.compact {
+  margin-bottom: 20px;
+}
+
+.section-number,
+.reference-number {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--black);
+  border-radius: 11px;
+  background: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.section-heading h3,
+.reference-card-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.section-heading p,
+.reference-card-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.triangle-options {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.select-card {
+  position: relative;
+  min-height: 200px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.select-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+}
+
+.select-card.selected {
+  border-color: var(--yellow-border);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 213, 0, 0.12),
+      rgba(255, 213, 0, 0.025)
+    );
+}
+
+.select-card input,
+.mode-row input,
+.segment input,
+.pill-option input,
+.timer-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.select-card-check {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.select-card.selected .select-card-check {
+  color: var(--black);
+  border-color: var(--yellow);
+  background: var(--yellow);
+}
+
+.select-card-icon {
+  width: 120px;
+  height: 105px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.select-card.selected .select-card-icon {
+  color: var(--yellow);
+}
+
+.select-card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.select-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.select-card-copy strong {
+  font-size: 1.08rem;
+}
+
+.select-card-copy small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.select-card-copy > span {
+  color: var(--yellow);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.text-button {
+  margin-top: 13px;
+  padding: 5px 0;
+  color: var(--yellow);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.text-button:hover {
+  color: var(--yellow-bright);
+}
+
+.settings-launch-card {
+  margin-top: 28px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 55px 1fr auto;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid var(--yellow-border);
+  border-radius: 19px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 213, 0, 0.1),
+      rgba(255, 213, 0, 0.025)
+    );
+}
+
+.settings-launch-icon {
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+  border-radius: 15px;
+  background: var(--yellow-soft);
+  font-size: 1.4rem;
+}
+
+.settings-kicker {
+  color: var(--yellow);
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.settings-launch-copy h3 {
+  margin: 4px 0;
+  font-size: 1rem;
+}
+
+.settings-launch-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.settings-button {
+  min-height: 46px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--black);
+  border-radius: 12px;
+  background: var(--yellow);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.settings-button:hover {
+  background: var(--yellow-bright);
+  transform: translateY(-2px);
+}
+
+.setup-message {
+  min-height: 22px;
+  margin-top: 14px;
+  color: var(--red);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  min-height: 50px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 14px;
+  font-weight: 900;
+}
+
+.primary-button {
+  color: var(--black);
+  background: var(--yellow);
+}
+
+.primary-button:hover {
+  background: var(--yellow-bright);
+  transform: translateY(-2px);
+}
+
+.secondary-button {
+  color: var(--white);
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.secondary-button:hover {
+  border-color: var(--yellow-border);
+  background: var(--yellow-soft);
+}
+
+.danger-button {
+  color: var(--red);
+  border: 1px solid rgba(255, 93, 104, 0.32);
+  background: var(--red-soft);
+}
+
+.danger-button:hover {
+  color: white;
+  background: var(--red);
+}
+
+.start-button {
+  width: 100%;
+  min-height: 60px;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+
+.button-arrow {
+  font-size: 1.4rem;
+}
+
+.full-button {
+  width: 100%;
+}
+
+/* =========================================================
+   SETTINGS MODAL
+========================================================= */
+
+.settings-modal-card {
+  width: min(760px, 100%);
+  max-height: min(850px, calc(100vh - 28px));
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.settings-modal-header {
+  flex: 0 0 auto;
+  padding: 25px 27px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-solid);
+}
+
+.settings-modal-header h2 {
+  margin: 9px 0 5px;
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  font-weight: 400;
+}
+
+.settings-modal-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.settings-scroll-area {
+  min-height: 0;
+  padding: 0 27px;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.settings-scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.settings-scroll-area::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.settings-scroll-area::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 213, 0, 0.35);
+}
+
+.settings-section {
+  padding: 25px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section:last-of-type {
+  border-bottom: 0;
+}
+
+.settings-modal-footer {
+  flex: 0 0 auto;
+  padding: 15px 27px;
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-solid);
+  box-shadow: 0 -15px 35px rgba(0, 0, 0, 0.32);
+}
+
+.checkbox-list {
+  margin-top: 19px;
+  display: grid;
+  gap: 10px;
+}
+
+.mode-row {
+  position: relative;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+}
+
+.mode-row.checked {
+  border-color: rgba(255, 213, 0, 0.28);
+  background: rgba(255, 213, 0, 0.055);
+}
+
+.mode-checkbox {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.mode-row.checked .mode-checkbox {
+  color: var(--black);
+  border-color: var(--yellow);
+  background: var(--yellow);
+}
+
+.mode-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mode-copy strong {
+  font-size: 0.92rem;
+}
+
+.mode-copy small {
+  color: var(--muted);
+  font-size: 0.79rem;
+  line-height: 1.4;
+}
+
+.segmented-control {
+  margin-top: 19px;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.33);
+}
+
+.segment {
+  position: relative;
+  min-height: 46px;
+  padding: 9px 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.segment.active {
+  color: var(--black);
+  background: var(--yellow);
+}
+
+.pill-options {
+  margin-top: 19px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+
+.pill-option {
+  position: relative;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.pill-option.selected {
+  color: var(--black);
+  border-color: var(--yellow);
+  background: var(--yellow);
+}
+
+.timer-options {
+  margin-top: 19px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.timer-card {
+  position: relative;
+  min-height: 105px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+}
+
+.timer-card.selected {
+  border-color: var(--yellow-border);
+  background: var(--yellow-soft);
+}
+
+.timer-card-title {
+  font-size: 0.89rem;
+  font-weight: 900;
+}
+
+.timer-card.selected .timer-card-title {
+  color: var(--yellow);
+}
+
+.timer-card-description {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.custom-timer-fields {
+  max-height: 0;
+  margin-top: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 220ms ease,
+    margin-top 220ms ease,
+    opacity 220ms ease;
+}
+
+.custom-timer-fields.visible {
+  max-height: 110px;
+  margin-top: 14px;
+  opacity: 1;
+}
+
+.custom-timer-fields label {
+  flex: 1;
+}
+
+.custom-timer-fields label span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.custom-timer-fields input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  color: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.timer-colon {
+  padding-bottom: 12px;
+  color: var(--yellow);
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+/* =========================================================
+   GAME HEADER AND STATS
+========================================================= */
+
+.game-topbar {
+  margin-top: 14px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: var(--panel);
+}
+
+.game-title h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 400;
+}
+
+.status-badge,
+.triangle-family-label,
+.question-type-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-badge,
+.triangle-family-label {
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+  background: var(--yellow-soft);
+}
+
+.question-type-label {
+  color: var(--blue);
+  border: 1px solid rgba(103, 200, 255, 0.28);
+  background: rgba(103, 200, 255, 0.08);
+}
+
+.game-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.stat-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 11px;
+}
+
+.stat-card {
+  min-height: 80px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(19, 21, 26, 0.82);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-card strong {
+  font-size: 1.15rem;
+}
+
+.error-stat strong {
+  display: flex;
+  gap: 7px;
+}
+
+.error-dot {
+  width: 16px;
+  height: 16px;
+  display: block;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+}
+
+.error-dot.active {
+  border-color: var(--red);
+  background: var(--red);
+  box-shadow: 0 0 0 5px var(--red-soft);
+}
+
+.progress-track {
+  height: 8px;
+  margin: 16px 0 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      90deg,
+      var(--yellow),
+      var(--yellow-bright)
+    );
+  transition: width 280ms ease;
+}
+
+/* =========================================================
+   GAME BODY
+========================================================= */
+
+.game-layout {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(360px, 0.85fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.question-panel,
+.answer-panel {
+  min-height: 570px;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.question-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.question-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.question-text {
+  margin-top: 24px;
+  font-family: var(--font-title);
+  font-size: clamp(1.35rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.question-diagram {
+  min-height: 370px;
+  flex: 1;
+  margin-top: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background:
+    radial-gradient(
+      circle,
+      rgba(255, 213, 0, 0.05),
+      transparent 62%
+    ),
+    rgba(0, 0, 0, 0.22);
+}
+
+.question-diagram svg {
+  width: min(100%, 560px);
+  max-height: 410px;
+}
+
+.question-hint {
+  min-height: 22px;
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.answer-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.choice-area {
+  display: grid;
+  gap: 11px;
+}
+
+.choice-button {
+  width: 100%;
+  min-height: 65px;
+  padding: 13px 15px;
+  display: grid;
+  grid-template-columns: 37px 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.026);
+  cursor: pointer;
+  text-align: left;
+  font-weight: 800;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.choice-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.choice-button.selected {
+  border-color: var(--yellow);
+  background: var(--yellow-soft);
+}
+
+.choice-button.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.choice-button.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.choice-button:disabled {
+  cursor: default;
+}
+
+.choice-letter {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.23);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.choice-button.selected .choice-letter {
+  color: var(--black);
+  border-color: var(--yellow);
+  background: var(--yellow);
+}
+
+.choice-button.correct .choice-letter {
+  color: var(--black);
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.choice-button.wrong .choice-letter {
+  color: white;
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.typed-answer-area {
+  display: none;
+}
+
+.typed-answer-area.visible {
+  display: block;
+}
+
+.typed-answer-area label {
+  display: block;
+  margin-bottom: 9px;
+  font-weight: 800;
+}
+
+.typed-answer-area input {
+  width: 100%;
+  min-height: 60px;
+  padding: 0 17px;
+  color: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 1.05rem;
+}
+
+.typed-answer-area input.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.typed-answer-area input.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.input-help {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.feedback-box {
+  min-height: 100px;
+  margin-top: auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.feedback-box.correct {
+  border-color: rgba(70, 229, 154, 0.35);
+  background: var(--green-soft);
+}
+
+.feedback-box.wrong {
+  border-color: rgba(255, 93, 104, 0.35);
+  background: var(--red-soft);
+}
+
+.feedback-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+  border-radius: 12px;
+  background: var(--yellow-soft);
+  font-weight: 900;
+}
+
+.feedback-box.correct .feedback-icon {
+  color: var(--green);
+  border-color: rgba(70, 229, 154, 0.35);
+  background: var(--green-soft);
+}
+
+.feedback-box.wrong .feedback-icon {
+  color: var(--red);
+  border-color: rgba(255, 93, 104, 0.35);
+  background: var(--red-soft);
+}
+
+.feedback-box strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.feedback-box p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.answer-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.answer-actions button {
+  flex: 1;
+  min-width: 135px;
+}
+
+/* =========================================================
+   TRIANGLE SVG
+========================================================= */
+
+.triangle-svg {
+  overflow: visible;
+}
+
+.triangle-shape {
+  fill: rgba(255, 213, 0, 0.055);
+  stroke: var(--yellow);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.triangle-right-angle {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 3;
+}
+
+.triangle-angle-label {
+  fill: var(--blue);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: var(--black);
+  stroke-width: 5px;
+}
+
+.triangle-label {
+  fill: var(--white);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: var(--black);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.triangle-unknown {
+  fill: var(--yellow);
+  font-size: 23px;
+}
+
+.tick-mark {
+  stroke: var(--white);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* =========================================================
+   RESULTS
+========================================================= */
+
+.results-card {
+  max-width: 880px;
+  margin: 30px auto 0;
+  padding: clamp(30px, 6vw, 62px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      rgba(255, 213, 0, 0.11),
+      transparent 44%
+    ),
+    var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.result-icon {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--yellow-border);
+  border-radius: 25px;
+  background: var(--yellow-soft);
+  font-size: 2.8rem;
+}
+
+.results-card h2 {
+  margin: 16px 0 10px;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.results-card > p {
+  max-width: 590px;
+  margin: 0 auto;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.results-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+
+.result-stat {
+  min-height: 112px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.result-stat span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.result-stat strong {
+  color: var(--yellow);
+  font-size: 1.7rem;
+}
+
+.result-summary {
+  margin-top: 20px;
+  padding: 17px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  line-height: 1.6;
+}
+
+.results-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 14px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.modal-overlay.open {
+  display: flex;
+  animation: modalFade 180ms ease both;
+}
+
+@keyframes modalFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-card {
+  width: min(1100px, 100%);
+  max-height: calc(100vh - 28px);
+  padding: clamp(22px, 4vw, 34px);
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--panel-solid);
+  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.7);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.modal-header h2 {
+  margin: 9px 0 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.45rem, 4vw, 2.5rem);
+  font-weight: 400;
+}
+
+.icon-button {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 1.5rem;
+}
+
+.icon-button:hover {
+  color: var(--white);
+  border-color: var(--yellow-border);
+  background: var(--yellow-soft);
+}
+
+.reference-grid {
+  margin-top: 25px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.reference-card {
+  padding: 21px;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.reference-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.reference-diagram {
+  min-height: 280px;
+  margin-top: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.reference-diagram svg {
+  width: min(100%, 350px);
+}
+
+.ratio-display {
+  margin-top: 15px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--yellow-border);
+  border-radius: 13px;
+  background: var(--yellow-soft);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ratio-display strong {
+  color: var(--yellow);
+  font-size: 1rem;
+}
+
+.formula-list {
+  margin-top: 13px;
+  display: grid;
+  gap: 8px;
+}
+
+.formula-list > div {
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.formula-list span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.formula-list strong {
+  font-size: 0.84rem;
+}
+
+.orientation-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.orientation-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+
+.orientation-item {
+  min-height: 190px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.orientation-item svg {
+  width: 100%;
+  flex: 1;
+}
+
+.orientation-item span {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.solution-modal-card {
+  width: min(700px, 100%);
+}
+
+.solution-content {
+  margin-top: 24px;
+}
+
+.solution-step {
+  padding: 15px 16px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.solution-step:last-child {
+  border-bottom: 0;
+}
+
+.solution-step-number {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  color: var(--black);
+  border-radius: 9px;
+  background: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.solution-step p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.solution-answer {
+  margin: 18px 0;
+  padding: 18px;
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+  border-radius: 16px;
+  background: var(--yellow-soft);
+  font-size: 1.08rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.confirm-modal-card {
+  width: min(460px, 100%);
+  text-align: center;
+}
+
+.confirm-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: var(--red);
+  border: 1px solid rgba(255, 93, 104, 0.35);
+  border-radius: 20px;
+  background: var(--red-soft);
+  font-family: var(--font-title);
+  font-size: 2rem;
+}
+
+.confirm-modal-card h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+.confirm-modal-card p {
+  color: var(--muted);
+}
+
+.confirm-actions {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1050px) {
+  .hero-section,
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-diagram-card {
+    max-width: 650px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .question-panel,
+  .answer-panel {
+    min-height: auto;
+  }
+
+  .answer-panel {
+    gap: 20px;
+  }
+
+  .feedback-box {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 800px) {
+  .main-header {
+    align-items: flex-start;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .header-button {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header-button-text {
+    display: none;
+  }
+
+  .triangle-options {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .reference-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .orientation-gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .main-header,
+  .main-content {
+    width: min(100% - 22px, 1380px);
+  }
+
+  .main-header {
+    padding-top: 18px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .brand-icon svg {
+    width: 31px;
+    height: 31px;
+  }
+
+  .brand-kicker {
+    font-size: 0.61rem;
+  }
+
+  .brand h1 {
+    font-size: 1rem;
+  }
+
+  .hero-section {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(2.2rem, 13vw, 4rem);
+  }
+
+  .hero-diagram {
+    min-height: 270px;
+    padding: 5px;
+  }
+
+  .main-setup-card,
+  .question-panel,
+  .answer-panel,
+  .results-card {
+    padding: 20px;
+    border-radius: 22px;
+  }
+
+  .select-card {
+    min-height: 160px;
+    grid-template-columns: 95px 1fr;
+    padding: 16px;
+  }
+
+  .select-card-icon {
+    width: 95px;
+    height: 85px;
+  }
+
+  .settings-launch-card {
+    grid-template-columns: 48px 1fr;
+  }
+
+  .settings-launch-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .settings-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .settings-modal-card {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    border-radius: 21px;
+  }
+
+  .settings-modal-header {
+    padding: 20px 18px 16px;
+  }
+
+  .settings-scroll-area {
+    padding: 0 18px;
+  }
+
+  .settings-modal-footer {
+    padding: 13px 18px;
+    grid-template-columns: 1fr;
+  }
+
+  .segmented-control {
+    grid-template-columns: 1fr;
+  }
+
+  .pill-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timer-options {
+    grid-template-columns: 1fr;
+  }
+
+  .timer-card {
+    min-height: 82px;
+  }
+
+  .game-topbar {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .game-actions {
+    flex-direction: column;
+  }
+
+  .game-actions button {
+    min-height: 42px;
+    padding-inline: 12px;
+    font-size: 0.76rem;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat-grid .stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .question-diagram {
+    min-height: 290px;
+  }
+
+  .question-text {
+    font-size: 1.45rem;
+  }
+
+  .answer-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .answer-actions button {
+    width: 100%;
+  }
+
+  .orientation-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .results-actions,
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-icon {
+    display: none;
+  }
+
+  .hero-rules {
+    display: grid;
+  }
+
+  .rule-pill {
+    width: 100%;
+  }
+
+  .select-card {
+    grid-template-columns: 1fr;
+  }
+
+  .select-card-icon {
+    width: 105px;
+    margin: 0 auto;
+  }
+
+  .select-card-copy {
+    text-align: center;
+  }
+
+  .question-panel,
+  .answer-panel {
+    padding: 16px;
+  }
+
+  .choice-button {
+    grid-template-columns: 32px 1fr;
+    padding-inline: 11px;
+  }
+}
+
+
+  </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+  <div class="background-grid"></div>
+  <div class="floating-shape shape-one"></div>
+  <div class="floating-shape shape-two"></div>
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+  <header class="main-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <polygon
+            points="16,82 84,82 50,20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="8"
+            stroke-linejoin="round"
+          ></polygon>
+
+          <path
+            d="M20 82 L20 68 L34 68"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+          ></path>
+        </svg>
+      </div>
+
+      <div>
+        <p class="brand-kicker">Hulagpos Tutorials</p>
+        <h1>Special Triangle Arena</h1>
+        <p class="brand-subtitle">
+          Master 45-45-90 and 30-60-90 triangles.
+        </p>
+      </div>
+    </div>
+
+    <button
+      id="referenceButton"
+      class="header-button"
+      type="button"
+    >
+      <span>△</span>
+      <span class="header-button-text">Reference Guide</span>
+    </button>
+  </header>
+
+  <main class="main-content">
+
+    <!-- =================================================
+         SETUP SCREEN
+    ================================================== -->
+    <section id="setupScreen" class="screen active">
+      <div class="hero-section">
+        <div class="hero-copy">
+          <span class="eyebrow">Special Right Triangles</span>
+
+          <h2>
+            Spot the pattern.
+            <span>Solve every orientation.</span>
+          </h2>
+
+          <p>
+            Practice the exact side relationships of 45-45-90 and
+            30-60-90 triangles. The diagrams may be rotated or
+            reflected, but their ratios remain unchanged.
+          </p>
+
+          <div class="hero-rules">
+            <div class="rule-pill">
+              <span class="rule-number">45°</span>
+              <span>Equal legs</span>
+            </div>
+
+            <div class="rule-pill">
+              <span class="rule-number">30°</span>
+              <span>Opposite the short leg</span>
+            </div>
+
+            <div class="rule-pill danger">
+              <span class="rule-number">2</span>
+              <span>Consecutive errors = Game Over</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-diagram-card">
+          <div class="mini-diagram-switch">
+            <button
+              class="mini-switch active"
+              data-preview="45"
+              type="button"
+            >
+              45-45-90
+            </button>
+
+            <button
+              class="mini-switch"
+              data-preview="30"
+              type="button"
+            >
+              30-60-90
+            </button>
+          </div>
+
+          <div id="heroDiagram" class="hero-diagram"></div>
+
+          <div id="heroDiagramCaption" class="diagram-caption">
+            Side ratio: <strong>1 : 1 : √2</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================
+           MAIN SETUP CARD
+      ================================================== -->
+      <section class="main-setup-card">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+
+          <div>
+            <h3>Choose Your Practice</h3>
+            <p>
+              Select one or both special triangle families.
+            </p>
+          </div>
+        </div>
+
+        <div class="triangle-options">
+          <label class="select-card selected">
+            <input
+              type="checkbox"
+              name="triangleType"
+              value="45"
+              checked
+            >
+
+            <span class="select-card-check">✓</span>
+
+            <span class="select-card-icon">
+              <svg viewBox="0 0 120 100" aria-hidden="true">
+                <polygon
+                  points="16,84 96,84 16,20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                ></polygon>
+
+                <path
+                  d="M17 84 L17 70 L31 70"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></path>
+              </svg>
+            </span>
+
+            <span class="select-card-copy">
+              <strong>45-45-90</strong>
+              <small>
+                Isosceles right triangle
+              </small>
+              <span>1 : 1 : √2</span>
+            </span>
+          </label>
+
+          <label class="select-card selected">
+            <input
+              type="checkbox"
+              name="triangleType"
+              value="30"
+              checked
+            >
+
+            <span class="select-card-check">✓</span>
+
+            <span class="select-card-icon">
+              <svg viewBox="0 0 120 100" aria-hidden="true">
+                <polygon
+                  points="16,84 103,84 16,34"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                ></polygon>
+
+                <path
+                  d="M17 84 L17 70 L31 70"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></path>
+              </svg>
+            </span>
+
+            <span class="select-card-copy">
+              <strong>30-60-90</strong>
+              <small>
+                Half of an equilateral triangle
+              </small>
+              <span>1 : √3 : 2</span>
+            </span>
+          </label>
+        </div>
+
+        <button
+          id="selectAllTrianglesButton"
+          class="text-button"
+          type="button"
+        >
+          Select both triangle families
+        </button>
+
+        <div class="settings-launch-card">
+          <div class="settings-launch-icon">⚙</div>
+
+          <div class="settings-launch-copy">
+            <span class="settings-kicker">
+              Settings 02–05
+            </span>
+
+            <h3>Game Settings</h3>
+
+            <p id="settingsSummary">
+              3 question types • Multiple Choice • 20 questions •
+              Untimed
+            </p>
+          </div>
+
+          <button
+            id="openSettingsButton"
+            class="settings-button"
+            type="button"
+          >
+            Customize
+            <span>→</span>
+          </button>
+        </div>
+
+        <div
+          id="setupMessage"
+          class="setup-message"
+          aria-live="polite"
+        ></div>
+
+        <button id="startButton" class="primary-button start-button" type="button">
+          <span>Start Bakbakan</span>
+          <span class="button-arrow">→</span>
+        </button>
+      </section>
+    </section>
+
+    <!-- =================================================
+         GAME SCREEN
+    ================================================== -->
+    <section id="gameScreen" class="screen">
+      <div class="game-topbar">
+        <div class="game-title">
+          <span id="gameModeBadge" class="status-badge">
+            Mixed Practice
+          </span>
+
+          <h2>Special Triangle Arena</h2>
+        </div>
+
+        <div class="game-actions">
+          <button
+            id="gameReferenceButton"
+            class="secondary-button"
+            type="button"
+          >
+            Reference
+          </button>
+
+          <button
+            id="quitButton"
+            class="danger-button"
+            type="button"
+          >
+            Quit
+          </button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Question</span>
+          <strong id="questionCounter">1 / 20</strong>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Score</span>
+          <strong id="scoreDisplay">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">Streak</span>
+          <strong id="streakDisplay">0</strong>
+        </div>
+
+        <div class="stat-card error-stat">
+          <span class="stat-label">Errors</span>
+
+          <strong id="errorDisplay">
+            <span class="error-dot"></span>
+            <span class="error-dot"></span>
+          </strong>
+        </div>
+
+        <div id="timerStatCard" class="stat-card">
+          <span class="stat-label">Time</span>
+          <strong id="timerDisplay">Untimed</strong>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div class="game-layout">
+        <section class="question-panel">
+          <div class="question-label-row">
+            <span id="triangleFamilyLabel" class="triangle-family-label">
+              45-45-90
+            </span>
+
+            <span id="questionTypeLabel" class="question-type-label">
+              Find the Missing Side
+            </span>
+          </div>
+
+          <div id="questionText" class="question-text">
+            Find the missing side.
+          </div>
+
+          <div id="questionDiagram" class="question-diagram"></div>
+
+          <div
+            id="questionHint"
+            class="question-hint"
+            aria-live="polite"
+          ></div>
+        </section>
+
+        <section class="answer-panel">
+          <div id="choiceArea" class="choice-area"></div>
+
+          <div id="typedAnswerArea" class="typed-answer-area">
+            <label for="typedAnswerInput">
+              Enter your exact answer
+            </label>
+
+            <input
+              id="typedAnswerInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Examples: 8√3, 6sqrt(2), 12"
+            >
+
+            <p class="input-help">
+              You may use √, sqrt(), fractions, or decimals.
+            </p>
+          </div>
+
+          <div id="feedbackBox" class="feedback-box" aria-live="polite">
+            <div class="feedback-icon">△</div>
+
+            <div>
+              <strong>Choose or enter your answer.</strong>
+              <p>
+                Read the angle and side labels carefully.
+              </p>
+            </div>
+          </div>
+
+          <div class="answer-actions">
+            <button
+              id="checkButton"
+              class="primary-button"
+              type="button"
+            >
+              Check Answer
+            </button>
+
+            <button
+              id="solutionButton"
+              class="secondary-button hidden"
+              type="button"
+            >
+              Show Solution
+            </button>
+
+            <button
+              id="nextButton"
+              class="primary-button hidden"
+              type="button"
+            >
+              Next Question
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =================================================
+         RESULTS SCREEN
+    ================================================== -->
+    <section id="resultsScreen" class="screen">
+      <div class="results-card">
+        <div id="resultIcon" class="result-icon">🏆</div>
+
+        <span id="resultEyebrow" class="eyebrow">
+          Session Complete
+        </span>
+
+        <h2 id="resultTitle">Triangle Master!</h2>
+
+        <p id="resultMessage">
+          You finished the special triangle challenge.
+        </p>
+
+        <div class="results-grid">
+          <div class="result-stat">
+            <span>Final Score</span>
+            <strong id="finalScore">0</strong>
+          </div>
+
+          <div class="result-stat">
+            <span>Correct Answers</span>
+            <strong id="finalCorrect">0</strong>
+          </div>
+
+          <div class="result-stat">
+            <span>Total Attempts</span>
+            <strong id="finalAttempts">0</strong>
+          </div>
+
+          <div class="result-stat">
+            <span>Best Streak</span>
+            <strong id="finalStreak">0</strong>
+          </div>
+        </div>
+
+        <div id="resultSummary" class="result-summary"></div>
+
+        <div class="results-actions">
+          <button
+            id="playAgainButton"
+            class="primary-button"
+            type="button"
+          >
+            Play Again
+          </button>
+
+          <button
+            id="changeSettingsButton"
+            class="secondary-button"
+            type="button"
+          >
+            Change Settings
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       GAME SETTINGS MODAL
+  ====================================================== -->
+  <div
+    id="settingsModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
+  >
+    <div class="modal-card settings-modal-card">
+      <div class="settings-modal-header">
+        <div>
+          <span class="eyebrow">Customize Your Session</span>
+          <h2 id="settingsModalTitle">Game Settings</h2>
+          <p>
+            Adjust the question types, answer format, length,
+            and timer.
+          </p>
+        </div>
+
+        <button
+          id="closeSettingsButton"
+          class="icon-button"
+          type="button"
+          aria-label="Close game settings"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="settings-scroll-area">
+        <!-- SETTING 02 -->
+        <section class="settings-section">
+          <div class="section-heading">
+            <span class="section-number">02</span>
+
+            <div>
+              <h3>Question Types</h3>
+              <p>
+                Select the skills that may appear.
+              </p>
+            </div>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="mode-row checked">
+              <input
+                type="checkbox"
+                name="questionMode"
+                value="missing"
+                checked
+              >
+
+              <span class="mode-checkbox">✓</span>
+
+              <span class="mode-copy">
+                <strong>Find the Missing Side</strong>
+                <small>
+                  Solve for legs and hypotenuses using exact values.
+                </small>
+              </span>
+            </label>
+
+            <label class="mode-row checked">
+              <input
+                type="checkbox"
+                name="questionMode"
+                value="identify"
+                checked
+              >
+
+              <span class="mode-checkbox">✓</span>
+
+              <span class="mode-copy">
+                <strong>Identify the Triangle</strong>
+                <small>
+                  Identify the family using its sides or angles.
+                </small>
+              </span>
+            </label>
+
+            <label class="mode-row checked">
+              <input
+                type="checkbox"
+                name="questionMode"
+                value="relationship"
+                checked
+              >
+
+              <span class="mode-checkbox">✓</span>
+
+              <span class="mode-copy">
+                <strong>Side Relationships</strong>
+                <small>
+                  Determine short legs, long legs, and hypotenuses.
+                </small>
+              </span>
+            </label>
+          </div>
+
+          <button
+            id="selectAllModesButton"
+            class="text-button"
+            type="button"
+          >
+            Select all question types
+          </button>
+        </section>
+
+        <!-- SETTING 03 -->
+        <section class="settings-section">
+          <div class="section-heading">
+            <span class="section-number">03</span>
+
+            <div>
+              <h3>Answer Format</h3>
+              <p>
+                Choose how answers will be entered.
+              </p>
+            </div>
+          </div>
+
+          <div class="segmented-control">
+            <label class="segment active">
+              <input
+                type="radio"
+                name="answerFormat"
+                value="choices"
+                checked
+              >
+              Multiple Choice
+            </label>
+
+            <label class="segment">
+              <input
+                type="radio"
+                name="answerFormat"
+                value="typed"
+              >
+              Type Answer
+            </label>
+
+            <label class="segment">
+              <input
+                type="radio"
+                name="answerFormat"
+                value="surprise"
+              >
+              Surprise Me
+            </label>
+          </div>
+        </section>
+
+        <!-- SETTING 04 -->
+        <section class="settings-section">
+          <div class="section-heading">
+            <span class="section-number">04</span>
+
+            <div>
+              <h3>Number of Questions</h3>
+              <p>
+                Pick the length of the session.
+              </p>
+            </div>
+          </div>
+
+          <div class="pill-options">
+            <label class="pill-option">
+              <input
+                type="radio"
+                name="questionCount"
+                value="10"
+              >
+              <span>10</span>
+            </label>
+
+            <label class="pill-option selected">
+              <input
+                type="radio"
+                name="questionCount"
+                value="20"
+                checked
+              >
+              <span>20</span>
+            </label>
+
+            <label class="pill-option">
+              <input
+                type="radio"
+                name="questionCount"
+                value="30"
+              >
+              <span>30</span>
+            </label>
+
+            <label class="pill-option">
+              <input
+                type="radio"
+                name="questionCount"
+                value="unlimited"
+              >
+              <span>Unli</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- SETTING 05 -->
+        <section class="settings-section">
+          <div class="section-heading">
+            <span class="section-number">05</span>
+
+            <div>
+              <h3>Timer</h3>
+              <p>
+                Practice calmly or add time pressure.
+              </p>
+            </div>
+          </div>
+
+          <div class="timer-options">
+            <label class="timer-card selected">
+              <input
+                type="radio"
+                name="timerMode"
+                value="untimed"
+                checked
+              >
+
+              <span class="timer-card-title">
+                Untimed
+              </span>
+
+              <span class="timer-card-description">
+                Solve at your own pace.
+              </span>
+            </label>
+
+            <label class="timer-card">
+              <input
+                type="radio"
+                name="timerMode"
+                value="90"
+              >
+
+              <span class="timer-card-title">
+                90 Seconds
+              </span>
+
+              <span class="timer-card-description">
+                Countdown per question.
+              </span>
+            </label>
+
+            <label class="timer-card">
+              <input
+                type="radio"
+                name="timerMode"
+                value="custom"
+              >
+
+              <span class="timer-card-title">
+                Custom
+              </span>
+
+              <span class="timer-card-description">
+                Set your own time limit.
+              </span>
+            </label>
+          </div>
+
+          <div id="customTimerFields" class="custom-timer-fields">
+            <label>
+              <span>Minutes</span>
+
+              <input
+                id="customMinutes"
+                type="number"
+                min="0"
+                max="59"
+                value="1"
+              >
+            </label>
+
+            <span class="timer-colon">:</span>
+
+            <label>
+              <span>Seconds</span>
+
+              <input
+                id="customSeconds"
+                type="number"
+                min="0"
+                max="59"
+                value="30"
+              >
+            </label>
+          </div>
+        </section>
+
+        <div
+          id="settingsMessage"
+          class="setup-message"
+          aria-live="polite"
+        ></div>
+      </div>
+
+      <div class="settings-modal-footer">
+        <button
+          id="cancelSettingsButton"
+          class="secondary-button"
+          type="button"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="saveSettingsButton"
+          class="primary-button"
+          type="button"
+        >
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       REFERENCE MODAL
+  ====================================================== -->
+  <div
+    id="referenceModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="referenceTitle"
+  >
+    <div class="modal-card reference-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Quick Reference</span>
+          <h2 id="referenceTitle">Special Triangle Guide</h2>
+        </div>
+
+        <button
+          id="closeReferenceButton"
+          class="icon-button"
+          type="button"
+          aria-label="Close reference guide"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="reference-grid">
+        <article class="reference-card">
+          <div class="reference-card-heading">
+            <span class="reference-number">01</span>
+
+            <div>
+              <h3>45-45-90 Triangle</h3>
+              <p>Isosceles right triangle</p>
+            </div>
+          </div>
+
+          <div
+            id="reference45Diagram"
+            class="reference-diagram"
+          ></div>
+
+          <div class="ratio-display">
+            <span>Leg</span>
+            <strong>1</strong>
+            <span>:</span>
+            <span>Leg</span>
+            <strong>1</strong>
+            <span>:</span>
+            <span>Hypotenuse</span>
+            <strong>√2</strong>
+          </div>
+
+          <div class="formula-list">
+            <div>
+              <span>If a leg is x:</span>
+              <strong>Hypotenuse = x√2</strong>
+            </div>
+
+            <div>
+              <span>If the hypotenuse is h:</span>
+              <strong>Each leg = h√2 ÷ 2</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="reference-card">
+          <div class="reference-card-heading">
+            <span class="reference-number">02</span>
+
+            <div>
+              <h3>30-60-90 Triangle</h3>
+              <p>Half of an equilateral triangle</p>
+            </div>
+          </div>
+
+          <div
+            id="reference30Diagram"
+            class="reference-diagram"
+          ></div>
+
+          <div class="ratio-display">
+            <span>Short</span>
+            <strong>1</strong>
+            <span>:</span>
+            <span>Long</span>
+            <strong>√3</strong>
+            <span>:</span>
+            <span>Hypotenuse</span>
+            <strong>2</strong>
+          </div>
+
+          <div class="formula-list">
+            <div>
+              <span>If the short leg is x:</span>
+              <strong>Long = x√3; Hypotenuse = 2x</strong>
+            </div>
+
+            <div>
+              <span>If the hypotenuse is h:</span>
+              <strong>Short = h ÷ 2</strong>
+            </div>
+
+            <div>
+              <span>If the long leg is L:</span>
+              <strong>Short = L√3 ÷ 3</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="orientation-section">
+        <div class="section-heading compact">
+          <span class="section-number">03</span>
+
+          <div>
+            <h3>Common Diagram Forms</h3>
+            <p>
+              Rotation and reflection do not change the ratios.
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="orientationGallery"
+          class="orientation-gallery"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SOLUTION MODAL
+  ====================================================== -->
+  <div
+    id="solutionModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="solutionModalTitle"
+  >
+    <div class="modal-card solution-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Worked Solution</span>
+          <h2 id="solutionModalTitle">How to Solve It</h2>
+        </div>
+
+        <button
+          id="closeSolutionButton"
+          class="icon-button"
+          type="button"
+          aria-label="Close solution"
+        >
+          ×
+        </button>
+      </div>
+
+      <div id="solutionContent" class="solution-content"></div>
+
+      <button
+        id="solutionContinueButton"
+        class="primary-button full-button"
+        type="button"
+      >
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       QUIT MODAL
+  ====================================================== -->
+  <div
+    id="confirmModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmTitle"
+  >
+    <div class="modal-card confirm-modal-card">
+      <div class="confirm-icon">!</div>
+
+      <h2 id="confirmTitle">Quit this session?</h2>
+
+      <p>
+        Your current score and progress will be lost.
+      </p>
+
+      <div class="confirm-actions">
+        <button
+          id="cancelQuitButton"
+          class="secondary-button"
+          type="button"
+        >
+          Keep Playing
+        </button>
+
+        <button
+          id="confirmQuitButton"
+          class="danger-button"
+          type="button"
+        >
+          Quit Session
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <script>
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+/* =========================================================
+   DOM REFERENCES
+========================================================= */
+
+const setupScreen = $("#setupScreen");
+const gameScreen = $("#gameScreen");
+const resultsScreen = $("#resultsScreen");
+
+const heroDiagram = $("#heroDiagram");
+const heroDiagramCaption = $("#heroDiagramCaption");
+
+const settingsModal = $("#settingsModal");
+const referenceModal = $("#referenceModal");
+const solutionModal = $("#solutionModal");
+const confirmModal = $("#confirmModal");
+
+const openSettingsButton = $("#openSettingsButton");
+const closeSettingsButton = $("#closeSettingsButton");
+const cancelSettingsButton = $("#cancelSettingsButton");
+const saveSettingsButton = $("#saveSettingsButton");
+
+const referenceButton = $("#referenceButton");
+const gameReferenceButton = $("#gameReferenceButton");
+const closeReferenceButton = $("#closeReferenceButton");
+
+const closeSolutionButton = $("#closeSolutionButton");
+const solutionContinueButton = $("#solutionContinueButton");
+
+const startButton = $("#startButton");
+const quitButton = $("#quitButton");
+const confirmQuitButton = $("#confirmQuitButton");
+const cancelQuitButton = $("#cancelQuitButton");
+
+const playAgainButton = $("#playAgainButton");
+const changeSettingsButton = $("#changeSettingsButton");
+
+const setupMessage = $("#setupMessage");
+const settingsMessage = $("#settingsMessage");
+const settingsSummary = $("#settingsSummary");
+
+const customTimerFields = $("#customTimerFields");
+const customMinutes = $("#customMinutes");
+const customSeconds = $("#customSeconds");
+
+const gameModeBadge = $("#gameModeBadge");
+const questionCounter = $("#questionCounter");
+const scoreDisplay = $("#scoreDisplay");
+const streakDisplay = $("#streakDisplay");
+const errorDisplay = $("#errorDisplay");
+const timerDisplay = $("#timerDisplay");
+const progressBar = $("#progressBar");
+
+const triangleFamilyLabel = $("#triangleFamilyLabel");
+const questionTypeLabel = $("#questionTypeLabel");
+const questionText = $("#questionText");
+const questionDiagram = $("#questionDiagram");
+const questionHint = $("#questionHint");
+
+const choiceArea = $("#choiceArea");
+const typedAnswerArea = $("#typedAnswerArea");
+const typedAnswerInput = $("#typedAnswerInput");
+
+const feedbackBox = $("#feedbackBox");
+const checkButton = $("#checkButton");
+const solutionButton = $("#solutionButton");
+const nextButton = $("#nextButton");
+
+const solutionContent = $("#solutionContent");
+
+const finalScore = $("#finalScore");
+const finalCorrect = $("#finalCorrect");
+const finalAttempts = $("#finalAttempts");
+const finalStreak = $("#finalStreak");
+const resultIcon = $("#resultIcon");
+const resultEyebrow = $("#resultEyebrow");
+const resultTitle = $("#resultTitle");
+const resultMessage = $("#resultMessage");
+const resultSummary = $("#resultSummary");
+
+const reference45Diagram = $("#reference45Diagram");
+const reference30Diagram = $("#reference30Diagram");
+const orientationGallery = $("#orientationGallery");
+
+/* =========================================================
+   SAVED SETTINGS
+========================================================= */
+
+const savedSettings = {
+  selectedModes: [
+    "missing",
+    "identify",
+    "relationship"
+  ],
+
+  answerFormat: "choices",
+  questionLimit: 20,
+
+  timerMode: "untimed",
+  customMinutes: 1,
+  customSeconds: 30
+};
+
+let settingsSnapshot = null;
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+const game = {
+  selectedTriangles: ["45", "30"],
+  selectedModes: [
+    "missing",
+    "identify",
+    "relationship"
+  ],
+
+  answerFormat: "choices",
+  questionLimit: 20,
+
+  timerMode: "untimed",
+  timePerQuestion: 0,
+  timeRemaining: 0,
+  timerId: null,
+
+  currentQuestion: null,
+  currentQuestionNumber: 0,
+
+  score: 0,
+  correctAnswers: 0,
+  attempts: 0,
+  streak: 0,
+  bestStreak: 0,
+  consecutiveErrors: 0,
+
+  selectedChoice: null,
+  questionResolved: false,
+  currentInputFormat: "choices",
+  endedByGameOver: false
+};
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function randomItem(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function randomInt(min, max) {
+  return Math.floor(
+    Math.random() * (max - min + 1)
+  ) + min;
+}
+
+function shuffle(array) {
+  const copy = [...array];
+
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const randomIndex = Math.floor(
+      Math.random() * (i + 1)
+    );
+
+    [copy[i], copy[randomIndex]] = [
+      copy[randomIndex],
+      copy[i]
+    ];
+  }
+
+  return copy;
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function switchScreen(targetScreen) {
+  [setupScreen, gameScreen, resultsScreen].forEach(
+    (screen) => {
+      screen.classList.remove("active");
+    }
+  );
+
+  targetScreen.classList.add("active");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function openModal(modal) {
+  modal.classList.add("open");
+  document.body.classList.add("modal-open");
+}
+
+function closeModal(modal) {
+  modal.classList.remove("open");
+
+  if ($$(".modal-overlay.open").length === 0) {
+    document.body.classList.remove("modal-open");
+  }
+}
+
+function formatTime(totalSeconds) {
+  const total = Math.max(
+    0,
+    Math.floor(totalSeconds)
+  );
+
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+
+  return `${String(minutes).padStart(
+    2,
+    "0"
+  )}:${String(seconds).padStart(2, "0")}`;
+}
+
+/* =========================================================
+   EXACT VALUES
+========================================================= */
+
+function exactValue(coefficient, radical = 1) {
+  return {
+    coefficient,
+    radical
+  };
+}
+
+function exactDecimal(value) {
+  return (
+    value.coefficient *
+    Math.sqrt(value.radical)
+  );
+}
+
+function exactEqual(first, second, tolerance = 0.001) {
+  return (
+    Math.abs(
+      exactDecimal(first) -
+      exactDecimal(second)
+    ) <= tolerance
+  );
+}
+
+function formatCoefficient(number) {
+  if (Number.isInteger(number)) {
+    return String(number);
+  }
+
+  return String(
+    Math.round(number * 1000) / 1000
+  );
+}
+
+function formatExact(value) {
+  const coefficient = value.coefficient;
+  const radical = value.radical;
+
+  if (radical === 1) {
+    return formatCoefficient(coefficient);
+  }
+
+  if (coefficient === 1) {
+    return `√${radical}`;
+  }
+
+  return `${formatCoefficient(
+    coefficient
+  )}√${radical}`;
+}
+
+/* =========================================================
+   TYPED ANSWER PARSING
+========================================================= */
+
+function normalizeTypedAnswer(rawAnswer) {
+  return rawAnswer
+    .trim()
+    .toLowerCase()
+    .replaceAll("−", "-")
+    .replaceAll("×", "*")
+    .replaceAll("·", "*")
+    .replace(/\s+/g, "")
+    .replaceAll("sqrt", "√");
+}
+
+function parseRadicalTerm(term) {
+  const cleaned = term
+    .replaceAll("*", "")
+    .replaceAll("(", "")
+    .replaceAll(")", "");
+
+  if (!cleaned.includes("√")) {
+    const number = Number(cleaned);
+
+    return Number.isFinite(number)
+      ? number
+      : null;
+  }
+
+  const pieces = cleaned.split("√");
+
+  if (pieces.length !== 2) {
+    return null;
+  }
+
+  const coefficientText = pieces[0];
+  const radicalText = pieces[1];
+
+  let coefficient;
+
+  if (
+    coefficientText === "" ||
+    coefficientText === "+"
+  ) {
+    coefficient = 1;
+  } else if (coefficientText === "-") {
+    coefficient = -1;
+  } else {
+    coefficient = Number(coefficientText);
+  }
+
+  const radical = Number(radicalText);
+
+  if (
+    !Number.isFinite(coefficient) ||
+    !Number.isFinite(radical) ||
+    radical < 0
+  ) {
+    return null;
+  }
+
+  return coefficient * Math.sqrt(radical);
+}
+
+function parseTypedValue(rawAnswer) {
+  const normalized = normalizeTypedAnswer(
+    rawAnswer
+  );
+
+  if (!normalized) {
+    return null;
+  }
+
+  const fractionParts = normalized.split("/");
+
+  if (fractionParts.length > 2) {
+    return null;
+  }
+
+  const numerator = parseRadicalTerm(
+    fractionParts[0]
+  );
+
+  if (numerator === null) {
+    return null;
+  }
+
+  let denominator = 1;
+
+  if (fractionParts.length === 2) {
+    denominator = Number(fractionParts[1]);
+
+    if (
+      !Number.isFinite(denominator) ||
+      denominator === 0
+    ) {
+      return null;
+    }
+  }
+
+  return numerator / denominator;
+}
+
+function typedAnswerMatches(
+  rawAnswer,
+  correctValue
+) {
+  const parsed = parseTypedValue(rawAnswer);
+
+  if (parsed === null) {
+    return false;
+  }
+
+  return (
+    Math.abs(
+      parsed - exactDecimal(correctValue)
+    ) <= 0.015
+  );
+}
+
+function normalizeTextAnswer(value) {
+  return value
+    .toLowerCase()
+    .replaceAll("°", "")
+    .replaceAll("-", "")
+    .replaceAll("–", "")
+    .replaceAll("—", "")
+    .replaceAll("×", "times")
+    .replaceAll("*", "times")
+    .replaceAll("√", "sqrt")
+    .replaceAll("triangle", "")
+    .replaceAll("the", "")
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+function textAnswerMatches(
+  rawAnswer,
+  question
+) {
+  const normalized = normalizeTextAnswer(
+    rawAnswer
+  );
+
+  const acceptedAnswers = [
+    question.correctAnswerText,
+    ...(question.acceptedTextAnswers || [])
+  ].map(normalizeTextAnswer);
+
+  return acceptedAnswers.some(
+    (answer) =>
+      normalized === answer ||
+      normalized.includes(answer) ||
+      answer.includes(normalized)
+  );
+}
+
+/* =========================================================
+   TRIANGLE SVG SYSTEM
+========================================================= */
+
+const triangleOrientations = [
+  "bottom-left",
+  "bottom-right",
+  "top-left",
+  "top-right"
+];
+
+function getTrianglePoints(
+  orientation,
+  family
+) {
+  const is45 = family === "45";
+
+  const basePoints = is45
+    ? {
+        right: { x: 105, y: 305 },
+        horizontal: { x: 385, y: 305 },
+        vertical: { x: 105, y: 25 }
+      }
+    : {
+        right: { x: 92, y: 315 },
+        horizontal: { x: 420, y: 315 },
+        vertical: { x: 92, y: 125 }
+      };
+
+  function transformPoint(point) {
+    const x = point.x;
+    const y = point.y;
+
+    if (orientation === "bottom-left") {
+      return { x, y };
+    }
+
+    if (orientation === "bottom-right") {
+      return {
+        x: 500 - x,
+        y
+      };
+    }
+
+    if (orientation === "top-left") {
+      return {
+        x,
+        y: 340 - y
+      };
+    }
+
+    return {
+      x: 500 - x,
+      y: 340 - y
+    };
+  }
+
+  return {
+    right: transformPoint(basePoints.right),
+    horizontal: transformPoint(
+      basePoints.horizontal
+    ),
+    vertical: transformPoint(
+      basePoints.vertical
+    )
+  };
+}
+
+function midpoint(first, second) {
+  return {
+    x: (first.x + second.x) / 2,
+    y: (first.y + second.y) / 2
+  };
+}
+
+function offsetLabelPosition(
+  first,
+  second,
+  distance,
+  center = { x: 250, y: 170 }
+) {
+  const middle = midpoint(first, second);
+
+  const dx = second.x - first.x;
+  const dy = second.y - first.y;
+  const length = Math.sqrt(
+    dx * dx + dy * dy
+  ) || 1;
+
+  const normalX = -dy / length;
+  const normalY = dx / length;
+
+  const candidateA = {
+    x: middle.x + normalX * distance,
+    y: middle.y + normalY * distance
+  };
+
+  const candidateB = {
+    x: middle.x - normalX * distance,
+    y: middle.y - normalY * distance
+  };
+
+  const distanceA = Math.hypot(
+    candidateA.x - center.x,
+    candidateA.y - center.y
+  );
+
+  const distanceB = Math.hypot(
+    candidateB.x - center.x,
+    candidateB.y - center.y
+  );
+
+  return distanceA > distanceB
+    ? candidateA
+    : candidateB;
+}
+
+function rightAnglePath(points) {
+  const right = points.right;
+  const horizontal = points.horizontal;
+  const vertical = points.vertical;
+
+  const horizontalDirection = {
+    x: Math.sign(horizontal.x - right.x),
+    y: Math.sign(horizontal.y - right.y)
+  };
+
+  const verticalDirection = {
+    x: Math.sign(vertical.x - right.x),
+    y: Math.sign(vertical.y - right.y)
+  };
+
+  const size = 22;
+
+  const pointOne = {
+    x:
+      right.x +
+      horizontalDirection.x * size,
+    y:
+      right.y +
+      horizontalDirection.y * size
+  };
+
+  const pointTwo = {
+    x:
+      right.x +
+      horizontalDirection.x * size +
+      verticalDirection.x * size,
+    y:
+      right.y +
+      horizontalDirection.y * size +
+      verticalDirection.y * size
+  };
+
+  const pointThree = {
+    x:
+      right.x +
+      verticalDirection.x * size,
+    y:
+      right.y +
+      verticalDirection.y * size
+  };
+
+  return `
+    M ${pointOne.x} ${pointOne.y}
+    L ${pointTwo.x} ${pointTwo.y}
+    L ${pointThree.x} ${pointThree.y}
+  `;
+}
+
+function createTickMark(
+  first,
+  second,
+  position = 0.5,
+  length = 15
+) {
+  const x =
+    first.x +
+    (second.x - first.x) * position;
+
+  const y =
+    first.y +
+    (second.y - first.y) * position;
+
+  const dx = second.x - first.x;
+  const dy = second.y - first.y;
+
+  const sideLength = Math.sqrt(
+    dx * dx + dy * dy
+  ) || 1;
+
+  const normalX =
+    (-dy / sideLength) * (length / 2);
+
+  const normalY =
+    (dx / sideLength) * (length / 2);
+
+  return `
+    <line
+      class="tick-mark"
+      x1="${x - normalX}"
+      y1="${y - normalY}"
+      x2="${x + normalX}"
+      y2="${y + normalY}"
+    ></line>
+  `;
+}
+
+function createTriangleSVG({
+  family,
+  orientation = "bottom-left",
+  sideLabels = {},
+  showAngles = true,
+  showEqualTicks = false,
+  compact = false,
+  ariaLabel = ""
+}) {
+  const points = getTrianglePoints(
+    orientation,
+    family
+  );
+
+  const right = points.right;
+  const horizontal = points.horizontal;
+  const vertical = points.vertical;
+
+  const hypotenusePosition =
+    offsetLabelPosition(
+      horizontal,
+      vertical,
+      compact ? 23 : 32
+    );
+
+  const horizontalPosition =
+    offsetLabelPosition(
+      right,
+      horizontal,
+      compact ? 21 : 29
+    );
+
+  const verticalPosition =
+    offsetLabelPosition(
+      right,
+      vertical,
+      compact ? 21 : 29
+    );
+
+  const fontScale = compact ? 0.82 : 1;
+
+  let angleLabels = "";
+
+  if (showAngles) {
+    if (family === "45") {
+      angleLabels = `
+        <text
+          class="triangle-angle-label"
+          x="${
+            horizontal.x +
+            (right.x < horizontal.x
+              ? -42
+              : 42)
+          }"
+          y="${
+            horizontal.y +
+            (vertical.y < horizontal.y
+              ? -15
+              : 28)
+          }"
+          text-anchor="middle"
+          style="font-size:${
+            16 * fontScale
+          }px"
+        >
+          45°
+        </text>
+
+        <text
+          class="triangle-angle-label"
+          x="${
+            vertical.x +
+            (horizontal.x > vertical.x
+              ? 32
+              : -32)
+          }"
+          y="${
+            vertical.y +
+            (right.y > vertical.y
+              ? 30
+              : -18)
+          }"
+          text-anchor="middle"
+          style="font-size:${
+            16 * fontScale
+          }px"
+        >
+          45°
+        </text>
+      `;
+    } else {
+      angleLabels = `
+        <text
+          class="triangle-angle-label"
+          x="${
+            horizontal.x +
+            (right.x < horizontal.x
+              ? -43
+              : 43)
+          }"
+          y="${
+            horizontal.y +
+            (vertical.y < horizontal.y
+              ? -15
+              : 28)
+          }"
+          text-anchor="middle"
+          style="font-size:${
+            16 * fontScale
+          }px"
+        >
+          30°
+        </text>
+
+        <text
+          class="triangle-angle-label"
+          x="${
+            vertical.x +
+            (horizontal.x > vertical.x
+              ? 34
+              : -34)
+          }"
+          y="${
+            vertical.y +
+            (right.y > vertical.y
+              ? 31
+              : -18)
+          }"
+          text-anchor="middle"
+          style="font-size:${
+            16 * fontScale
+          }px"
+        >
+          60°
+        </text>
+      `;
+    }
+  }
+
+  const horizontalLabel =
+    sideLabels.horizontal || "";
+
+  const verticalLabel =
+    sideLabels.vertical || "";
+
+  const hypotenuseLabel =
+    sideLabels.hypotenuse || "";
+
+  const equalTicks =
+    family === "45" && showEqualTicks
+      ? `
+          ${createTickMark(
+            right,
+            horizontal,
+            0.53
+          )}
+
+          ${createTickMark(
+            right,
+            vertical,
+            0.53
+          )}
+        `
+      : "";
+
+  return `
+    <svg
+      class="triangle-svg"
+      viewBox="0 0 500 340"
+      role="img"
+      aria-label="${escapeHTML(
+        ariaLabel ||
+          `${
+            family === "45"
+              ? "45-45-90"
+              : "30-60-90"
+          } triangle`
+      )}"
+    >
+      <polygon
+        class="triangle-shape"
+        points="
+          ${right.x},${right.y}
+          ${horizontal.x},${horizontal.y}
+          ${vertical.x},${vertical.y}
+        "
+      ></polygon>
+
+      <path
+        class="triangle-right-angle"
+        d="${rightAnglePath(points)}"
+      ></path>
+
+      ${equalTicks}
+      ${angleLabels}
+
+      ${
+        horizontalLabel
+          ? `
+            <text
+              class="triangle-label ${
+                horizontalLabel === "?"
+                  ? "triangle-unknown"
+                  : ""
+              }"
+              x="${horizontalPosition.x}"
+              y="${horizontalPosition.y}"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              style="font-size:${
+                18 * fontScale
+              }px"
+            >
+              ${escapeHTML(horizontalLabel)}
+            </text>
+          `
+          : ""
+      }
+
+      ${
+        verticalLabel
+          ? `
+            <text
+              class="triangle-label ${
+                verticalLabel === "?"
+                  ? "triangle-unknown"
+                  : ""
+              }"
+              x="${verticalPosition.x}"
+              y="${verticalPosition.y}"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              style="font-size:${
+                18 * fontScale
+              }px"
+            >
+              ${escapeHTML(verticalLabel)}
+            </text>
+          `
+          : ""
+      }
+
+      ${
+        hypotenuseLabel
+          ? `
+            <text
+              class="triangle-label ${
+                hypotenuseLabel === "?"
+                  ? "triangle-unknown"
+                  : ""
+              }"
+              x="${hypotenusePosition.x}"
+              y="${hypotenusePosition.y}"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              style="font-size:${
+                18 * fontScale
+              }px"
+            >
+              ${escapeHTML(
+                hypotenuseLabel
+              )}
+            </text>
+          `
+          : ""
+      }
+    </svg>
+  `;
+}
+
+/* =========================================================
+   STATIC DIAGRAMS
+========================================================= */
+
+function renderStaticDiagrams() {
+  setHeroPreview("45");
+
+  reference45Diagram.innerHTML =
+    createTriangleSVG({
+      family: "45",
+      sideLabels: {
+        horizontal: "x",
+        vertical: "x",
+        hypotenuse: "x√2"
+      },
+      showEqualTicks: true
+    });
+
+  reference30Diagram.innerHTML =
+    createTriangleSVG({
+      family: "30",
+      sideLabels: {
+        horizontal: "x√3",
+        vertical: "x",
+        hypotenuse: "2x"
+      }
+    });
+
+  const galleryItems = [
+    {
+      family: "45",
+      orientation: "bottom-left",
+      label:
+        "45-45-90: right angle at lower left"
+    },
+    {
+      family: "45",
+      orientation: "top-right",
+      label:
+        "45-45-90: rotated and reflected"
+    },
+    {
+      family: "30",
+      orientation: "bottom-right",
+      label:
+        "30-60-90: right angle at lower right"
+    },
+    {
+      family: "30",
+      orientation: "top-left",
+      label:
+        "30-60-90: rotated form"
+    }
+  ];
+
+  orientationGallery.innerHTML =
+    galleryItems
+      .map((item) => {
+        const labels =
+          item.family === "45"
+            ? {
+                horizontal: "x",
+                vertical: "x",
+                hypotenuse: "x√2"
+              }
+            : {
+                horizontal: "x√3",
+                vertical: "x",
+                hypotenuse: "2x"
+              };
+
+        return `
+          <div class="orientation-item">
+            ${createTriangleSVG({
+              family: item.family,
+              orientation:
+                item.orientation,
+              sideLabels: labels,
+              showEqualTicks:
+                item.family === "45",
+              compact: true
+            })}
+
+            <span>
+              ${escapeHTML(item.label)}
+            </span>
+          </div>
+        `;
+      })
+      .join("");
+}
+
+function setHeroPreview(family) {
+  $$(".mini-switch").forEach(
+    (button) => {
+      button.classList.toggle(
+        "active",
+        button.dataset.preview === family
+      );
+    }
+  );
+
+  if (family === "45") {
+    heroDiagram.innerHTML =
+      createTriangleSVG({
+        family: "45",
+        sideLabels: {
+          horizontal: "x",
+          vertical: "x",
+          hypotenuse: "x√2"
+        },
+        showEqualTicks: true
+      });
+
+    heroDiagramCaption.innerHTML =
+      'Side ratio: <strong>1 : 1 : √2</strong>';
+  } else {
+    heroDiagram.innerHTML =
+      createTriangleSVG({
+        family: "30",
+        sideLabels: {
+          horizontal: "x√3",
+          vertical: "x",
+          hypotenuse: "2x"
+        }
+      });
+
+    heroDiagramCaption.innerHTML =
+      'Side ratio: <strong>1 : √3 : 2</strong>';
+  }
+}
+
+/* =========================================================
+   SETTINGS HANDLING
+========================================================= */
+
+function syncSetupVisuals() {
+  $$(".select-card").forEach((card) => {
+    const input = card.querySelector(
+      "input"
+    );
+
+    card.classList.toggle(
+      "selected",
+      input.checked
+    );
+  });
+
+  $$(".mode-row").forEach((row) => {
+    const input = row.querySelector(
+      "input"
+    );
+
+    row.classList.toggle(
+      "checked",
+      input.checked
+    );
+  });
+
+  $$(".segment").forEach((segment) => {
+    const input = segment.querySelector(
+      "input"
+    );
+
+    segment.classList.toggle(
+      "active",
+      input.checked
+    );
+  });
+
+  $$(".pill-option").forEach((option) => {
+    const input = option.querySelector(
+      "input"
+    );
+
+    option.classList.toggle(
+      "selected",
+      input.checked
+    );
+  });
+
+  $$(".timer-card").forEach((card) => {
+    const input = card.querySelector(
+      "input"
+    );
+
+    card.classList.toggle(
+      "selected",
+      input.checked
+    );
+  });
+
+  const timerMode =
+    $(
+      'input[name="timerMode"]:checked'
+    )?.value || "untimed";
+
+  customTimerFields.classList.toggle(
+    "visible",
+    timerMode === "custom"
+  );
+}
+
+function selectAllCheckboxes(name) {
+  const inputs = $$(
+    `input[name="${name}"]`
+  );
+
+  const allSelected = inputs.every(
+    (input) => input.checked
+  );
+
+  inputs.forEach((input) => {
+    input.checked = !allSelected;
+  });
+
+  syncSetupVisuals();
+}
+
+function createSettingsSnapshot() {
+  return {
+    selectedModes: $$(
+      'input[name="questionMode"]:checked'
+    ).map((input) => input.value),
+
+    answerFormat:
+      $(
+        'input[name="answerFormat"]:checked'
+      )?.value || "choices",
+
+    questionCount:
+      $(
+        'input[name="questionCount"]:checked'
+      )?.value || "20",
+
+    timerMode:
+      $(
+        'input[name="timerMode"]:checked'
+      )?.value || "untimed",
+
+    customMinutes: customMinutes.value,
+    customSeconds: customSeconds.value
+  };
+}
+
+function restoreSettingsSnapshot(snapshot) {
+  if (!snapshot) {
+    return;
+  }
+
+  $$('input[name="questionMode"]').forEach(
+    (input) => {
+      input.checked =
+        snapshot.selectedModes.includes(
+          input.value
+        );
+    }
+  );
+
+  const answerInput = $(
+    `input[name="answerFormat"][value="${snapshot.answerFormat}"]`
+  );
+
+  if (answerInput) {
+    answerInput.checked = true;
+  }
+
+  const countInput = $(
+    `input[name="questionCount"][value="${snapshot.questionCount}"]`
+  );
+
+  if (countInput) {
+    countInput.checked = true;
+  }
+
+  const timerInput = $(
+    `input[name="timerMode"][value="${snapshot.timerMode}"]`
+  );
+
+  if (timerInput) {
+    timerInput.checked = true;
+  }
+
+  customMinutes.value =
+    snapshot.customMinutes;
+
+  customSeconds.value =
+    snapshot.customSeconds;
+
+  syncSetupVisuals();
+}
+
+function openGameSettings() {
+  settingsSnapshot =
+    createSettingsSnapshot();
+
+  settingsMessage.textContent = "";
+  openModal(settingsModal);
+}
+
+function cancelGameSettings() {
+  restoreSettingsSnapshot(
+    settingsSnapshot
+  );
+
+  closeModal(settingsModal);
+}
+
+function readModalSettings() {
+  const selectedModes = $$(
+    'input[name="questionMode"]:checked'
+  ).map((input) => input.value);
+
+  const answerFormat =
+    $(
+      'input[name="answerFormat"]:checked'
+    )?.value || "choices";
+
+  const questionCount =
+    $(
+      'input[name="questionCount"]:checked'
+    )?.value || "20";
+
+  const timerMode =
+    $(
+      'input[name="timerMode"]:checked'
+    )?.value || "untimed";
+
+  const minutes = clamp(
+    Number.parseInt(
+      customMinutes.value,
+      10
+    ) || 0,
+    0,
+    59
+  );
+
+  const seconds = clamp(
+    Number.parseInt(
+      customSeconds.value,
+      10
+    ) || 0,
+    0,
+    59
+  );
+
+  if (selectedModes.length === 0) {
+    return {
+      valid: false,
+      message:
+        "Select at least one question type."
+    };
+  }
+
+  if (
+    timerMode === "custom" &&
+    minutes * 60 + seconds <= 0
+  ) {
+    return {
+      valid: false,
+      message:
+        "Set a custom time greater than zero seconds."
+    };
+  }
+
+  return {
+    valid: true,
+    selectedModes,
+    answerFormat,
+    questionCount,
+    timerMode,
+    minutes,
+    seconds
+  };
+}
+
+function saveGameSettings() {
+  const settings = readModalSettings();
+
+  if (!settings.valid) {
+    settingsMessage.textContent =
+      settings.message;
+
+    return;
+  }
+
+  savedSettings.selectedModes =
+    settings.selectedModes;
+
+  savedSettings.answerFormat =
+    settings.answerFormat;
+
+  savedSettings.questionLimit =
+    settings.questionCount === "unlimited"
+      ? Infinity
+      : Number(settings.questionCount);
+
+  savedSettings.timerMode =
+    settings.timerMode;
+
+  savedSettings.customMinutes =
+    settings.minutes;
+
+  savedSettings.customSeconds =
+    settings.seconds;
+
+  settingsMessage.textContent = "";
+
+  updateSettingsSummary();
+  closeModal(settingsModal);
+}
+
+function updateSettingsSummary() {
+  const modeCount =
+    savedSettings.selectedModes.length;
+
+  const modeText =
+    modeCount === 1
+      ? "1 question type"
+      : `${modeCount} question types`;
+
+  const formatText = {
+    choices: "Multiple Choice",
+    typed: "Type Answer",
+    surprise: "Surprise Me"
+  }[savedSettings.answerFormat];
+
+  const countText = Number.isFinite(
+    savedSettings.questionLimit
+  )
+    ? `${savedSettings.questionLimit} questions`
+    : "Unlimited questions";
+
+  let timerText = "Untimed";
+
+  if (savedSettings.timerMode === "90") {
+    timerText = "90 seconds";
+  }
+
+  if (
+    savedSettings.timerMode === "custom"
+  ) {
+    const totalSeconds =
+      savedSettings.customMinutes * 60 +
+      savedSettings.customSeconds;
+
+    timerText = formatTime(totalSeconds);
+  }
+
+  settingsSummary.textContent =
+    `${modeText} • ${formatText} • ` +
+    `${countText} • ${timerText}`;
+}
+
+/* =========================================================
+   QUESTION GENERATION HELPERS
+========================================================= */
+
+function createNumericDistractors(
+  correctValue,
+  family
+) {
+  const target =
+    exactDecimal(correctValue);
+
+  const candidates = [];
+
+  function pushCandidate(value) {
+    if (
+      !value ||
+      exactEqual(value, correctValue) ||
+      exactDecimal(value) <= 0
+    ) {
+      return;
+    }
+
+    const duplicate =
+      candidates.some((item) =>
+        exactEqual(item, value)
+      );
+
+    if (!duplicate) {
+      candidates.push(value);
+    }
+  }
+
+  if (correctValue.radical === 1) {
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient * 2
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient / 2
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient,
+        2
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient,
+        3
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        Math.max(
+          1,
+          correctValue.coefficient + 2
+        )
+      )
+    );
+  } else {
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient * 2,
+        correctValue.radical
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient / 2,
+        correctValue.radical
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient,
+        correctValue.radical === 2
+          ? 3
+          : 2
+      )
+    );
+
+    pushCandidate(
+      exactValue(
+        correctValue.coefficient + 1,
+        correctValue.radical
+      )
+    );
+  }
+
+  if (family === "30") {
+    pushCandidate(
+      exactValue(Math.round(target))
+    );
+  }
+
+  while (candidates.length < 3) {
+    const multiplier = randomItem([
+      0.5,
+      1.5,
+      2,
+      3
+    ]);
+
+    pushCandidate(
+      exactValue(
+        Math.max(
+          1,
+          Math.round(
+            target * multiplier
+          )
+        )
+      )
+    );
+  }
+
+  return shuffle(candidates).slice(0, 3);
+}
+
+/* =========================================================
+   MISSING SIDE QUESTIONS
+========================================================= */
+
+function make45MissingSideQuestion(
+  orientation
+) {
+  const base = randomInt(2, 14);
+
+  const scenario = randomItem([
+    "leg-to-hypotenuse",
+    "hypotenuse-to-leg",
+    "other-leg"
+  ]);
+
+  let correctValue;
+  let sideLabels;
+  let prompt;
+  let solutionSteps;
+
+  if (
+    scenario === "leg-to-hypotenuse"
+  ) {
+    correctValue = exactValue(base, 2);
+
+    sideLabels = {
+      horizontal: String(base),
+      vertical: String(base),
+      hypotenuse: "?"
+    };
+
+    prompt =
+      "A leg is given. Find the exact length of the hypotenuse.";
+
+    solutionSteps = [
+      "A 45-45-90 triangle has the ratio 1 : 1 : √2.",
+      `The leg is ${base}. Multiply it by √2.`,
+      `${base} × √2 = ${formatExact(
+        correctValue
+      )}.`
+    ];
+  } else if (
+    scenario === "hypotenuse-to-leg"
+  ) {
+    correctValue = exactValue(base);
+
+    sideLabels = {
+      horizontal: "?",
+      vertical: "?",
+      hypotenuse: `${base}√2`
+    };
+
+    prompt =
+      "The hypotenuse is given. Find the exact length of either leg.";
+
+    solutionSteps = [
+      "The hypotenuse equals a leg multiplied by √2.",
+      `Let the leg be x: x√2 = ${base}√2.`,
+      `Therefore, x = ${base}.`
+    ];
+  } else {
+    correctValue = exactValue(base);
+
+    sideLabels = {
+      horizontal: String(base),
+      vertical: "?",
+      hypotenuse: `${base}√2`
+    };
+
+    prompt =
+      "One leg is shown. Find the length of the other leg.";
+
+    solutionSteps = [
+      "A 45-45-90 triangle is isosceles.",
+      "Its two legs are equal.",
+      `The missing leg is ${base}.`
+    ];
+  }
+
+  const choices = shuffle([
+    {
+      label: formatExact(correctValue),
+      correct: true
+    },
+
+    ...createNumericDistractors(
+      correctValue,
+      "45"
+    ).map((value) => ({
+      label: formatExact(value),
+      correct: false
+    }))
+  ]);
+
+  return {
+    family: "45",
+    mode: "missing",
+    modeLabel: "Find the Missing Side",
+    prompt,
+    correctValue,
+    correctAnswerText:
+      formatExact(correctValue),
+    choices,
+    orientation,
+
+    diagram: createTriangleSVG({
+      family: "45",
+      orientation,
+      sideLabels,
+      showEqualTicks: true
+    }),
+
+    hint:
+      "The legs are equal, and the hypotenuse is leg × √2.",
+
+    solutionSteps
+  };
+}
+
+function make30MissingSideQuestion(
+  orientation
+) {
+  const shortLeg = randomInt(2, 14);
+
+  const shortValue =
+    exactValue(shortLeg);
+
+  const longValue =
+    exactValue(shortLeg, 3);
+
+  const hypotenuseValue =
+    exactValue(shortLeg * 2);
+
+  const scenario = randomItem([
+    "short-to-long",
+    "short-to-hypotenuse",
+    "hypotenuse-to-short",
+    "hypotenuse-to-long",
+    "long-to-short",
+    "long-to-hypotenuse"
+  ]);
+
+  let correctValue;
+  let sideLabels;
+  let prompt;
+  let solutionSteps;
+
+  if (scenario === "short-to-long") {
+    correctValue = longValue;
+
+    sideLabels = {
+      horizontal: "?",
+      vertical: String(shortLeg),
+      hypotenuse: String(
+        shortLeg * 2
+      )
+    };
+
+    prompt =
+      "The short leg is given. Find the exact length of the long leg.";
+
+    solutionSteps = [
+      "The ratio is 1 : √3 : 2.",
+      `The short leg is ${shortLeg}.`,
+      `${shortLeg} × √3 = ${formatExact(
+        longValue
+      )}.`
+    ];
+  } else if (
+    scenario === "short-to-hypotenuse"
+  ) {
+    correctValue = hypotenuseValue;
+
+    sideLabels = {
+      horizontal:
+        formatExact(longValue),
+      vertical: String(shortLeg),
+      hypotenuse: "?"
+    };
+
+    prompt =
+      "The short leg is given. Find the hypotenuse.";
+
+    solutionSteps = [
+      "The hypotenuse is twice the short leg.",
+      `Short leg = ${shortLeg}.`,
+      `Hypotenuse = 2(${shortLeg}) = ${
+        shortLeg * 2
+      }.`
+    ];
+  } else if (
+    scenario === "hypotenuse-to-short"
+  ) {
+    correctValue = shortValue;
+
+    sideLabels = {
+      horizontal:
+        formatExact(longValue),
+      vertical: "?",
+      hypotenuse: String(
+        shortLeg * 2
+      )
+    };
+
+    prompt =
+      "The hypotenuse is given. Find the short leg.";
+
+    solutionSteps = [
+      "The hypotenuse is twice the short leg.",
+      `Divide ${shortLeg * 2} by 2.`,
+      `${shortLeg * 2} ÷ 2 = ${shortLeg}.`
+    ];
+  } else if (
+    scenario === "hypotenuse-to-long"
+  ) {
+    correctValue = longValue;
+
+    sideLabels = {
+      horizontal: "?",
+      vertical: String(shortLeg),
+      hypotenuse: String(
+        shortLeg * 2
+      )
+    };
+
+    prompt =
+      "The hypotenuse is given. Find the exact length of the long leg.";
+
+    solutionSteps = [
+      `Find the short leg: ${
+        shortLeg * 2
+      } ÷ 2 = ${shortLeg}.`,
+      "The long leg equals short leg × √3.",
+      `${shortLeg}√3 is the long leg.`
+    ];
+  } else if (
+    scenario === "long-to-short"
+  ) {
+    correctValue = shortValue;
+
+    sideLabels = {
+      horizontal:
+        formatExact(longValue),
+      vertical: "?",
+      hypotenuse: String(
+        shortLeg * 2
+      )
+    };
+
+    prompt =
+      "The long leg is given. Find the short leg.";
+
+    solutionSteps = [
+      `The long leg is ${shortLeg}√3.`,
+      "The long leg equals short leg × √3.",
+      `Therefore, the short leg is ${shortLeg}.`
+    ];
+  } else {
+    correctValue = hypotenuseValue;
+
+    sideLabels = {
+      horizontal:
+        formatExact(longValue),
+      vertical: String(shortLeg),
+      hypotenuse: "?"
+    };
+
+    prompt =
+      "The long leg is given. Find the hypotenuse.";
+
+    solutionSteps = [
+      `${shortLeg}√3 corresponds to the long leg.`,
+      `The short leg is ${shortLeg}.`,
+      `The hypotenuse is 2(${shortLeg}) = ${
+        shortLeg * 2
+      }.`
+    ];
+  }
+
+  const choices = shuffle([
+    {
+      label: formatExact(correctValue),
+      correct: true
+    },
+
+    ...createNumericDistractors(
+      correctValue,
+      "30"
+    ).map((value) => ({
+      label: formatExact(value),
+      correct: false
+    }))
+  ]);
+
+  return {
+    family: "30",
+    mode: "missing",
+    modeLabel: "Find the Missing Side",
+    prompt,
+    correctValue,
+    correctAnswerText:
+      formatExact(correctValue),
+    choices,
+    orientation,
+
+    diagram: createTriangleSVG({
+      family: "30",
+      orientation,
+      sideLabels
+    }),
+
+    hint:
+      "Short : long : hypotenuse = 1 : √3 : 2.",
+
+    solutionSteps
+  };
+}
+
+/* =========================================================
+   IDENTIFICATION QUESTIONS
+========================================================= */
+
+function makeIdentifyQuestion(family) {
+  const orientation = randomItem(
+    triangleOrientations
+  );
+
+  const useAngles =
+    Math.random() < 0.55;
+
+  let sideLabels;
+  let prompt;
+  let hint;
+  let solutionSteps;
+
+  if (family === "45") {
+    if (useAngles) {
+      sideLabels = {};
+
+      prompt =
+        "Identify the special right triangle shown by its angles.";
+
+      hint =
+        "Look for two equal acute angles.";
+
+      solutionSteps = [
+        "Both acute angles are 45°.",
+        "The remaining angle is 90°.",
+        "It is a 45-45-90 triangle."
+      ];
+    } else {
+      const leg = randomInt(2, 12);
+
+      sideLabels = {
+        horizontal: String(leg),
+        vertical: String(leg),
+        hypotenuse: `${leg}√2`
+      };
+
+      prompt =
+        "Identify the special right triangle from its side relationship.";
+
+      hint =
+        "Look for two equal legs and a hypotenuse equal to leg × √2.";
+
+      solutionSteps = [
+        "The legs are equal.",
+        "The hypotenuse is √2 times a leg.",
+        "This is the ratio 1 : 1 : √2."
+      ];
+    }
+  } else {
+    if (useAngles) {
+      sideLabels = {};
+
+      prompt =
+        "Identify the special right triangle shown by its angles.";
+
+      hint =
+        "Look for one 30° angle and one 60° angle.";
+
+      solutionSteps = [
+        "The acute angles are 30° and 60°.",
+        "The third angle is 90°.",
+        "It is a 30-60-90 triangle."
+      ];
+    } else {
+      const short = randomInt(2, 10);
+
+      sideLabels = {
+        horizontal: `${short}√3`,
+        vertical: String(short),
+        hypotenuse: String(short * 2)
+      };
+
+      prompt =
+        "Identify the special right triangle from its side relationship.";
+
+      hint =
+        "Look for the ratio 1 : √3 : 2.";
+
+      solutionSteps = [
+        `The short leg is ${short}.`,
+        `The long leg is ${short}√3.`,
+        `The hypotenuse is ${short * 2}.`
+      ];
+    }
+  }
+
+  const correctText =
+    family === "45"
+      ? "45-45-90 triangle"
+      : "30-60-90 triangle";
+
+  const choices = shuffle([
+    {
+      label: correctText,
+      correct: true
+    },
+    {
+      label:
+        family === "45"
+          ? "30-60-90 triangle"
+          : "45-45-90 triangle",
+      correct: false
+    },
+    {
+      label: "Equilateral triangle",
+      correct: false
+    },
+    {
+      label:
+        "Right triangle with no special ratio",
+      correct: false
+    }
+  ]);
+
+  return {
+    family,
+    mode: "identify",
+    modeLabel: "Identify the Triangle",
+    prompt,
+    correctAnswerText: correctText,
+
+    acceptedTextAnswers:
+      family === "45"
+        ? [
+            "45-45-90",
+            "454590",
+            "45 45 90"
+          ]
+        : [
+            "30-60-90",
+            "306090",
+            "30 60 90"
+          ],
+
+    choices,
+    orientation,
+
+    diagram: createTriangleSVG({
+      family,
+      orientation,
+      sideLabels,
+      showAngles: useAngles,
+      showEqualTicks:
+        family === "45"
+    }),
+
+    hint,
+    solutionSteps
+  };
+}
+
+/* =========================================================
+   RELATIONSHIP QUESTIONS
+========================================================= */
+
+function createTextRelationshipQuestion({
+  family,
+  orientation,
+  prompt,
+  correctAnswerText,
+  choices,
+  sideLabels,
+  acceptedTextAnswers,
+  hint,
+  solutionSteps
+}) {
+  return {
+    family,
+    mode: "relationship",
+    modeLabel: "Side Relationships",
+    prompt,
+    correctAnswerText,
+    acceptedTextAnswers,
+
+    choices: shuffle(
+      choices.map((label) => ({
+        label,
+        correct:
+          label === correctAnswerText
+      }))
+    ),
+
+    orientation,
+
+    diagram: createTriangleSVG({
+      family,
+      orientation,
+      sideLabels,
+      showEqualTicks:
+        family === "45"
+    }),
+
+    hint,
+    solutionSteps
+  };
+}
+
+function makeRelationshipQuestion(
+  family
+) {
+  const orientation = randomItem(
+    triangleOrientations
+  );
+
+  if (family === "45") {
+    const variant = randomItem([
+      "hypotenuse",
+      "equal",
+      "leg"
+    ]);
+
+    if (variant === "hypotenuse") {
+      return createTextRelationshipQuestion({
+        family,
+        orientation,
+
+        prompt:
+          "How is the hypotenuse related to either leg?",
+
+        correctAnswerText:
+          "Hypotenuse = leg × √2",
+
+        choices: [
+          "Hypotenuse = leg × √2",
+          "Hypotenuse = leg × 2",
+          "Hypotenuse = leg × √3",
+          "Hypotenuse = leg ÷ 2"
+        ],
+
+        sideLabels: {
+          horizontal: "x",
+          vertical: "x",
+          hypotenuse: "?"
+        },
+
+        acceptedTextAnswers: [
+          "x√2",
+          "xsqrt2",
+          "leg times sqrt2"
+        ],
+
+        hint:
+          "Use the ratio 1 : 1 : √2.",
+
+        solutionSteps: [
+          "Each leg corresponds to 1.",
+          "The hypotenuse corresponds to √2.",
+          "Hypotenuse = leg × √2."
+        ]
+      });
+    }
+
+    if (variant === "equal") {
+      return createTextRelationshipQuestion({
+        family,
+        orientation,
+
+        prompt:
+          "Which sides are always equal in a 45-45-90 triangle?",
+
+        correctAnswerText:
+          "The two legs",
+
+        choices: [
+          "The two legs",
+          "A leg and the hypotenuse",
+          "All three sides",
+          "No sides are equal"
+        ],
+
+        sideLabels: {
+          horizontal: "a",
+          vertical: "b",
+          hypotenuse: "c"
+        },
+
+        acceptedTextAnswers: [
+          "two legs",
+          "legs",
+          "both legs"
+        ],
+
+        hint:
+          "It is an isosceles right triangle.",
+
+        solutionSteps: [
+          "The two acute angles are equal.",
+          "Opposite sides of equal angles are equal.",
+          "Therefore, the two legs are equal."
+        ]
+      });
+    }
+
+    return createTextRelationshipQuestion({
+      family,
+      orientation,
+
+      prompt:
+        "If the hypotenuse is h, which expression gives each leg?",
+
+      correctAnswerText:
+        "h√2 ÷ 2",
+
+      choices: [
+        "h√2 ÷ 2",
+        "2h",
+        "h√3",
+        "h ÷ 2"
+      ],
+
+      sideLabels: {
+        horizontal: "?",
+        vertical: "?",
+        hypotenuse: "h"
+      },
+
+      acceptedTextAnswers: [
+        "h√2/2",
+        "hsqrt2/2",
+        "h/√2",
+        "h/sqrt2"
+      ],
+
+      hint:
+        "Divide the hypotenuse by √2.",
+
+      solutionSteps: [
+        "h = x√2.",
+        "Divide both sides by √2.",
+        "x = h√2 ÷ 2."
+      ]
+    });
+  }
+
+  const variant = randomItem([
+    "opposite30",
+    "opposite60",
+    "hypotenuse",
+    "long"
+  ]);
+
+  if (variant === "opposite30") {
+    return createTextRelationshipQuestion({
+      family,
+      orientation,
+
+      prompt:
+        "Which side lies opposite the 30° angle?",
+
+      correctAnswerText:
+        "The short leg",
+
+      choices: [
+        "The short leg",
+        "The long leg",
+        "The hypotenuse",
+        "Either leg"
+      ],
+
+      sideLabels: {
+        horizontal: "long",
+        vertical: "short",
+        hypotenuse: "hypotenuse"
+      },
+
+      acceptedTextAnswers: [
+        "short leg",
+        "shortest side"
+      ],
+
+      hint:
+        "The smallest angle is opposite the shortest side.",
+
+      solutionSteps: [
+        "30° is the smallest angle.",
+        "The smallest angle is opposite the shortest side.",
+        "The short leg is opposite 30°."
+      ]
+    });
+  }
+
+  if (variant === "opposite60") {
+    return createTextRelationshipQuestion({
+      family,
+      orientation,
+
+      prompt:
+        "Which side lies opposite the 60° angle?",
+
+      correctAnswerText:
+        "The long leg",
+
+      choices: [
+        "The long leg",
+        "The short leg",
+        "The hypotenuse",
+        "Either leg"
+      ],
+
+      sideLabels: {
+        horizontal: "long",
+        vertical: "short",
+        hypotenuse: "hypotenuse"
+      },
+
+      acceptedTextAnswers: [
+        "long leg",
+        "longer leg"
+      ],
+
+      hint:
+        "The long leg has length x√3.",
+
+      solutionSteps: [
+        "The 60° angle is larger than 30°.",
+        "It is opposite the longer leg.",
+        "The long leg lies opposite 60°."
+      ]
+    });
+  }
+
+  if (variant === "hypotenuse") {
+    return createTextRelationshipQuestion({
+      family,
+      orientation,
+
+      prompt:
+        "How is the hypotenuse related to the short leg?",
+
+      correctAnswerText:
+        "Hypotenuse = 2 × short leg",
+
+      choices: [
+        "Hypotenuse = 2 × short leg",
+        "Hypotenuse = √2 × short leg",
+        "Hypotenuse = √3 × short leg",
+        "Hypotenuse = short leg ÷ 2"
+      ],
+
+      sideLabels: {
+        horizontal: "x√3",
+        vertical: "x",
+        hypotenuse: "?"
+      },
+
+      acceptedTextAnswers: [
+        "2x",
+        "twice short leg",
+        "double short leg"
+      ],
+
+      hint:
+        "Use the ratio 1 : √3 : 2.",
+
+      solutionSteps: [
+        "The short leg corresponds to 1.",
+        "The hypotenuse corresponds to 2.",
+        "The hypotenuse is twice the short leg."
+      ]
+    });
+  }
+
+  return createTextRelationshipQuestion({
+    family,
+    orientation,
+
+    prompt:
+      "How is the long leg related to the short leg?",
+
+    correctAnswerText:
+      "Long leg = short leg × √3",
+
+    choices: [
+      "Long leg = short leg × √3",
+      "Long leg = short leg × √2",
+      "Long leg = short leg × 2",
+      "Long leg = short leg ÷ √3"
+    ],
+
+    sideLabels: {
+      horizontal: "?",
+      vertical: "x",
+      hypotenuse: "2x"
+    },
+
+    acceptedTextAnswers: [
+      "x√3",
+      "xsqrt3",
+      "short leg times sqrt3"
+    ],
+
+    hint:
+      "The long leg corresponds to √3.",
+
+    solutionSteps: [
+      "The ratio is 1 : √3 : 2.",
+      "The short leg corresponds to x.",
+      "The long leg is x√3."
+    ]
+  });
+}
+
+function generateQuestion() {
+  const family = randomItem(
+    game.selectedTriangles
+  );
+
+  const mode = randomItem(
+    game.selectedModes
+  );
+
+  if (mode === "identify") {
+    return makeIdentifyQuestion(family);
+  }
+
+  if (mode === "relationship") {
+    return makeRelationshipQuestion(
+      family
+    );
+  }
+
+  const orientation = randomItem(
+    triangleOrientations
+  );
+
+  return family === "45"
+    ? make45MissingSideQuestion(
+        orientation
+      )
+    : make30MissingSideQuestion(
+        orientation
+      );
+}
+
+/* =========================================================
+   GAME START AND RESET
+========================================================= */
+
+function readMainSetup() {
+  const selectedTriangles = $$(
+    'input[name="triangleType"]:checked'
+  ).map((input) => input.value);
+
+  if (selectedTriangles.length === 0) {
+    return {
+      valid: false,
+      message:
+        "Select at least one triangle family."
+    };
+  }
+
+  let timePerQuestion = 0;
+
+  if (savedSettings.timerMode === "90") {
+    timePerQuestion = 90;
+  }
+
+  if (
+    savedSettings.timerMode === "custom"
+  ) {
+    timePerQuestion =
+      savedSettings.customMinutes * 60 +
+      savedSettings.customSeconds;
+  }
+
+  return {
+    valid: true,
+    selectedTriangles,
+    selectedModes:
+      savedSettings.selectedModes,
+    answerFormat:
+      savedSettings.answerFormat,
+    questionLimit:
+      savedSettings.questionLimit,
+    timerMode:
+      savedSettings.timerMode,
+    timePerQuestion
+  };
+}
+
+function resetGameState() {
+  clearTimer();
+
+  game.currentQuestion = null;
+  game.currentQuestionNumber = 0;
+
+  game.score = 0;
+  game.correctAnswers = 0;
+  game.attempts = 0;
+  game.streak = 0;
+  game.bestStreak = 0;
+  game.consecutiveErrors = 0;
+
+  game.selectedChoice = null;
+  game.questionResolved = false;
+  game.endedByGameOver = false;
+}
+
+function createGameModeLabel() {
+  const triangleLabel =
+    game.selectedTriangles.length === 2
+      ? "Mixed Triangles"
+      : game.selectedTriangles[0] === "45"
+        ? "45-45-90"
+        : "30-60-90";
+
+  const modeLabel =
+    game.selectedModes.length > 1
+      ? "Mixed Practice"
+      : {
+          missing: "Missing Sides",
+          identify: "Identification",
+          relationship: "Relationships"
+        }[game.selectedModes[0]];
+
+  return `${triangleLabel} • ${modeLabel}`;
+}
+
+function startGame() {
+  const settings = readMainSetup();
+
+  if (!settings.valid) {
+    setupMessage.textContent =
+      settings.message;
+
+    return;
+  }
+
+  setupMessage.textContent = "";
+
+  game.selectedTriangles =
+    settings.selectedTriangles;
+
+  game.selectedModes =
+    settings.selectedModes;
+
+  game.answerFormat =
+    settings.answerFormat;
+
+  game.questionLimit =
+    settings.questionLimit;
+
+  game.timerMode =
+    settings.timerMode;
+
+  game.timePerQuestion =
+    settings.timePerQuestion;
+
+  resetGameState();
+
+  gameModeBadge.textContent =
+    createGameModeLabel();
+
+  switchScreen(gameScreen);
+  loadNextQuestion();
+}
+
+/* =========================================================
+   QUESTION RENDERING
+========================================================= */
+
+function chooseCurrentInputFormat() {
+  if (game.answerFormat === "surprise") {
+    return Math.random() < 0.5
+      ? "choices"
+      : "typed";
+  }
+
+  return game.answerFormat;
+}
+
+function loadNextQuestion() {
+  clearTimer();
+
+  if (
+    Number.isFinite(
+      game.questionLimit
+    ) &&
+    game.currentQuestionNumber >=
+      game.questionLimit
+  ) {
+    finishGame(false);
+    return;
+  }
+
+  game.currentQuestionNumber += 1;
+  game.currentQuestion =
+    generateQuestion();
+
+  game.selectedChoice = null;
+  game.questionResolved = false;
+
+  game.currentInputFormat =
+    chooseCurrentInputFormat();
+
+  resetQuestionUI();
+  renderCurrentQuestion();
+  updateStats();
+  startQuestionTimer();
+}
+
+function resetQuestionUI() {
+  choiceArea.innerHTML = "";
+
+  typedAnswerInput.value = "";
+  typedAnswerInput.disabled = false;
+
+  typedAnswerInput.classList.remove(
+    "correct",
+    "wrong"
+  );
+
+  feedbackBox.className =
+    "feedback-box";
+
+  feedbackBox.innerHTML = `
+    <div class="feedback-icon">△</div>
+
+    <div>
+      <strong>
+        Choose or enter your answer.
+      </strong>
+
+      <p>
+        Read the angle and side labels carefully.
+      </p>
+    </div>
+  `;
+
+  checkButton.classList.remove("hidden");
+  checkButton.disabled = false;
+
+  solutionButton.classList.add("hidden");
+  nextButton.classList.add("hidden");
+
+  questionHint.textContent = "";
+}
+
+function renderCurrentQuestion() {
+  const question = game.currentQuestion;
+
+  triangleFamilyLabel.textContent =
+    question.family === "45"
+      ? "45-45-90"
+      : "30-60-90";
+
+  questionTypeLabel.textContent =
+    question.modeLabel;
+
+  questionText.textContent =
+    question.prompt;
+
+  questionDiagram.innerHTML =
+    question.diagram;
+
+  choiceArea.style.display =
+    game.currentInputFormat === "choices"
+      ? "grid"
+      : "none";
+
+  typedAnswerArea.classList.toggle(
+    "visible",
+    game.currentInputFormat === "typed"
+  );
+
+  if (
+    game.currentInputFormat === "choices"
+  ) {
+    renderChoices();
+  } else {
+    window.setTimeout(() => {
+      typedAnswerInput.focus();
+    }, 100);
+  }
+}
+
+function renderChoices() {
+  const letters = [
+    "A",
+    "B",
+    "C",
+    "D"
+  ];
+
+  choiceArea.innerHTML =
+    game.currentQuestion.choices
+      .map(
+        (choice, index) => `
+          <button
+            class="choice-button"
+            type="button"
+            data-choice-index="${index}"
+          >
+            <span class="choice-letter">
+              ${letters[index]}
+            </span>
+
+            <span>
+              ${escapeHTML(choice.label)}
+            </span>
+          </button>
+        `
+      )
+      .join("");
+
+  $$(".choice-button").forEach(
+    (button) => {
+      button.addEventListener(
+        "click",
+        () => {
+          if (game.questionResolved) {
+            return;
+          }
+
+          $$(".choice-button").forEach(
+            (item) => {
+              item.classList.remove(
+                "selected"
+              );
+            }
+          );
+
+          button.classList.add(
+            "selected"
+          );
+
+          game.selectedChoice =
+            Number(
+              button.dataset.choiceIndex
+            );
+        }
+      );
+    }
+  );
+}
+
+/* =========================================================
+   ANSWER CHECKING
+========================================================= */
+
+function checkCurrentAnswer() {
+  if (game.questionResolved) {
+    return;
+  }
+
+  let isCorrect = false;
+
+  if (
+    game.currentInputFormat === "choices"
+  ) {
+    if (game.selectedChoice === null) {
+      showNeutralFeedback(
+        "Choose an answer first.",
+        "Select one of the choices before checking."
+      );
+
+      return;
+    }
+
+    isCorrect =
+      game.currentQuestion.choices[
+        game.selectedChoice
+      ].correct;
+  } else {
+    const rawAnswer =
+      typedAnswerInput.value.trim();
+
+    if (!rawAnswer) {
+      showNeutralFeedback(
+        "Enter an answer first.",
+        "Type the exact value or requested relationship."
+      );
+
+      return;
+    }
+
+    if (
+      game.currentQuestion.correctValue
+    ) {
+      isCorrect = typedAnswerMatches(
+        rawAnswer,
+        game.currentQuestion.correctValue
+      );
+    } else {
+      isCorrect = textAnswerMatches(
+        rawAnswer,
+        game.currentQuestion
+      );
+    }
+  }
+
+  game.attempts += 1;
+
+  if (isCorrect) {
+    handleCorrectAnswer();
+  } else {
+    handleWrongAnswer();
+  }
+}
+
+function handleCorrectAnswer() {
+  clearTimer();
+
+  game.questionResolved = true;
+  game.correctAnswers += 1;
+  game.streak += 1;
+
+  game.bestStreak = Math.max(
+    game.bestStreak,
+    game.streak
+  );
+
+  game.consecutiveErrors = 0;
+
+  const basePoints = 100;
+
+  const streakBonus =
+    Math.min(game.streak - 1, 5) * 10;
+
+  const timeBonus =
+    game.timerMode === "untimed"
+      ? 0
+      : Math.max(
+          0,
+          game.timeRemaining
+        );
+
+  const earnedPoints =
+    basePoints +
+    streakBonus +
+    timeBonus;
+
+  game.score += earnedPoints;
+
+  markAnswerState(true);
+
+  const messages = [
+    "Tama! Special triangle pattern recognized.",
+    "Ayos! Exact form and relationship are correct.",
+    "Solid! Hindi ka nalito sa orientation.",
+    "Correct! Keep the streak going.",
+    "Galing! Triangle ratio mastered."
+  ];
+
+  feedbackBox.className =
+    "feedback-box correct";
+
+  feedbackBox.innerHTML = `
+    <div class="feedback-icon">✓</div>
+
+    <div>
+      <strong>
+        ${escapeHTML(
+          randomItem(messages)
+        )}
+      </strong>
+
+      <p>
+        Correct answer:
+        <strong>
+          ${escapeHTML(
+            game.currentQuestion
+              .correctAnswerText
+          )}
+        </strong>.
+        You earned ${earnedPoints} points.
+      </p>
+    </div>
+  `;
+
+  finishQuestionControls();
+  updateStats();
+}
+
+function handleWrongAnswer({
+  timedOut = false
+} = {}) {
+  clearTimer();
+
+  game.questionResolved = true;
+  game.streak = 0;
+  game.consecutiveErrors += 1;
+
+  markAnswerState(false);
+
+  const message =
+    game.consecutiveErrors >= 2
+      ? "Second consecutive error. Bakbakan ended."
+      : timedOut
+        ? "Time ran out. This counts as one error."
+        : "Hindi pa. One error recorded.";
+
+  feedbackBox.className =
+    "feedback-box wrong";
+
+  feedbackBox.innerHTML = `
+    <div class="feedback-icon">×</div>
+
+    <div>
+      <strong>
+        ${escapeHTML(message)}
+      </strong>
+
+      <p>
+        Correct answer:
+        <strong>
+          ${escapeHTML(
+            game.currentQuestion
+              .correctAnswerText
+          )}
+        </strong>.
+        Open the solution to review the pattern.
+      </p>
+    </div>
+  `;
+
+  finishQuestionControls();
+  updateStats();
+
+  if (game.consecutiveErrors >= 2) {
+    game.endedByGameOver = true;
+
+    nextButton.textContent =
+      "View Game Summary";
+
+    nextButton.onclick = () => {
+      finishGame(true);
+    };
+  }
+}
+
+function markAnswerState(isCorrect) {
+  if (
+    game.currentInputFormat === "choices"
+  ) {
+    $$(".choice-button").forEach(
+      (button, index) => {
+        const choice =
+          game.currentQuestion.choices[
+            index
+          ];
+
+        button.disabled = true;
+
+        if (choice.correct) {
+          button.classList.add(
+            "correct"
+          );
+        }
+
+        if (
+          !isCorrect &&
+          index === game.selectedChoice &&
+          !choice.correct
+        ) {
+          button.classList.add("wrong");
+        }
+      }
+    );
+  } else {
+    typedAnswerInput.disabled = true;
+
+    typedAnswerInput.classList.add(
+      isCorrect ? "correct" : "wrong"
+    );
+  }
+}
+
+function finishQuestionControls() {
+  checkButton.classList.add("hidden");
+
+  solutionButton.classList.remove(
+    "hidden"
+  );
+
+  nextButton.classList.remove("hidden");
+
+  if (!game.endedByGameOver) {
+    nextButton.textContent =
+      "Next Question";
+
+    nextButton.onclick = () => {
+      loadNextQuestion();
+    };
+  }
+
+  questionHint.textContent =
+    game.currentQuestion.hint;
+}
+
+function showNeutralFeedback(
+  title,
+  message
+) {
+  feedbackBox.className =
+    "feedback-box";
+
+  feedbackBox.innerHTML = `
+    <div class="feedback-icon">!</div>
+
+    <div>
+      <strong>
+        ${escapeHTML(title)}
+      </strong>
+
+      <p>
+        ${escapeHTML(message)}
+      </p>
+    </div>
+  `;
+}
+
+/* =========================================================
+   TIMER
+========================================================= */
+
+function clearTimer() {
+  if (game.timerId) {
+    window.clearInterval(
+      game.timerId
+    );
+
+    game.timerId = null;
+  }
+}
+
+function startQuestionTimer() {
+  clearTimer();
+
+  if (
+    game.timerMode === "untimed"
+  ) {
+    timerDisplay.textContent =
+      "Untimed";
+
+    timerDisplay.style.color = "";
+    return;
+  }
+
+  game.timeRemaining =
+    game.timePerQuestion;
+
+  updateTimerDisplay();
+
+  game.timerId = window.setInterval(
+    () => {
+      game.timeRemaining -= 1;
+
+      updateTimerDisplay();
+
+      if (game.timeRemaining <= 0) {
+        clearTimer();
+
+        if (!game.questionResolved) {
+          game.attempts += 1;
+
+          handleWrongAnswer({
+            timedOut: true
+          });
+        }
+      }
+    },
+    1000
+  );
+}
+
+function updateTimerDisplay() {
+  timerDisplay.textContent = formatTime(
+    game.timeRemaining
+  );
+
+  if (game.timeRemaining <= 10) {
+    timerDisplay.style.color =
+      "var(--red)";
+  } else if (
+    game.timeRemaining <= 30
+  ) {
+    timerDisplay.style.color =
+      "var(--yellow)";
+  } else {
+    timerDisplay.style.color = "";
+  }
+}
+
+/* =========================================================
+   STATS
+========================================================= */
+
+function updateStats() {
+  questionCounter.textContent =
+    Number.isFinite(
+      game.questionLimit
+    )
+      ? `${game.currentQuestionNumber} / ${game.questionLimit}`
+      : `${game.currentQuestionNumber} / ∞`;
+
+  scoreDisplay.textContent =
+    game.score;
+
+  streakDisplay.textContent =
+    game.streak;
+
+  const errorDots =
+    errorDisplay.querySelectorAll(
+      ".error-dot"
+    );
+
+  errorDots.forEach((dot, index) => {
+    dot.classList.toggle(
+      "active",
+      index <
+        game.consecutiveErrors
+    );
+  });
+
+  if (
+    Number.isFinite(
+      game.questionLimit
+    )
+  ) {
+    const completed =
+      game.currentQuestionNumber -
+      (game.questionResolved ? 0 : 1);
+
+    const progress =
+      (completed /
+        game.questionLimit) *
+      100;
+
+    progressBar.style.width =
+      `${clamp(
+        progress,
+        0,
+        100
+      )}%`;
+  } else {
+    progressBar.style.width =
+      `${
+        (game.currentQuestionNumber %
+          10) *
+        10
+      }%`;
+  }
+}
+
+/* =========================================================
+   SOLUTION
+========================================================= */
+
+function openCurrentSolution() {
+  const question =
+    game.currentQuestion;
+
+  solutionContent.innerHTML = `
+    ${question.solutionSteps
+      .map(
+        (step, index) => `
+          <div class="solution-step">
+            <span class="solution-step-number">
+              ${index + 1}
+            </span>
+
+            <div>
+              <strong>
+                ${
+                  index === 0
+                    ? "Recognize the pattern"
+                    : index ===
+                        question
+                          .solutionSteps
+                          .length -
+                          1
+                      ? "Complete the calculation"
+                      : "Apply the relationship"
+                }
+              </strong>
+
+              <p>
+                ${escapeHTML(step)}
+              </p>
+            </div>
+          </div>
+        `
+      )
+      .join("")}
+
+    <div class="solution-answer">
+      Final Answer:
+      ${escapeHTML(
+        question.correctAnswerText
+      )}
+    </div>
+  `;
+
+  openModal(solutionModal);
+}
+
+/* =========================================================
+   RESULTS
+========================================================= */
+
+function finishGame(gameOver) {
+  clearTimer();
+
+  game.endedByGameOver =
+    gameOver;
+
+  finalScore.textContent =
+    game.score;
+
+  finalCorrect.textContent =
+    game.correctAnswers;
+
+  finalAttempts.textContent =
+    game.attempts;
+
+  finalStreak.textContent =
+    game.bestStreak;
+
+  const accuracy =
+    game.attempts === 0
+      ? 0
+      : Math.round(
+          (game.correctAnswers /
+            game.attempts) *
+            100
+        );
+
+  if (gameOver) {
+    resultIcon.textContent = "△";
+    resultEyebrow.textContent =
+      "Round Ended";
+    resultTitle.textContent =
+      "Game Over";
+
+    resultMessage.textContent =
+      "Two consecutive errors ended the session. Review the ratios, then return stronger.";
+
+    resultSummary.innerHTML = `
+      You completed
+      <strong>
+        ${game.currentQuestionNumber}
+      </strong>
+      question${
+        game.currentQuestionNumber === 1
+          ? ""
+          : "s"
+      }
+      with an accuracy of
+      <strong>${accuracy}%</strong>.
+      The last item involved a
+      <strong>
+        ${
+          game.currentQuestion.family ===
+          "45"
+            ? "45-45-90"
+            : "30-60-90"
+        }
+      </strong>
+      triangle.
+    `;
+  } else {
+    resultIcon.textContent =
+      accuracy >= 90
+        ? "🏆"
+        : accuracy >= 70
+          ? "⭐"
+          : "📐";
+
+    resultEyebrow.textContent =
+      "Session Complete";
+
+    if (accuracy >= 90) {
+      resultTitle.textContent =
+        "Triangle Master!";
+
+      resultMessage.textContent =
+        "Excellent pattern recognition and exact-value computation.";
+    } else if (accuracy >= 70) {
+      resultTitle.textContent =
+        "Strong Finish!";
+
+      resultMessage.textContent =
+        "You understand the main relationships. Keep practicing radical forms.";
+    } else {
+      resultTitle.textContent =
+        "Keep Building!";
+
+      resultMessage.textContent =
+        "Review the reference diagrams and identify the short leg first.";
+    }
+
+    resultSummary.innerHTML = `
+      You answered
+      <strong>
+        ${game.correctAnswers}
+      </strong>
+      question${
+        game.correctAnswers === 1
+          ? ""
+          : "s"
+      }
+      correctly out of
+      <strong>
+        ${game.attempts}
+      </strong>
+      attempt${
+        game.attempts === 1
+          ? ""
+          : "s"
+      },
+      giving you an accuracy of
+      <strong>${accuracy}%</strong>.
+    `;
+  }
+
+  progressBar.style.width = "100%";
+  switchScreen(resultsScreen);
+}
+
+/* =========================================================
+   EVENT LISTENERS
+========================================================= */
+
+$$(".mini-switch").forEach(
+  (button) => {
+    button.addEventListener(
+      "click",
+      () => {
+        setHeroPreview(
+          button.dataset.preview
+        );
+      }
+    );
+  }
+);
+
+$$(
+  'input[name="triangleType"], ' +
+  'input[name="questionMode"], ' +
+  'input[name="answerFormat"], ' +
+  'input[name="questionCount"], ' +
+  'input[name="timerMode"]'
+).forEach((input) => {
+  input.addEventListener(
+    "change",
+    syncSetupVisuals
+  );
+});
+
+$("#selectAllTrianglesButton")
+  .addEventListener("click", () => {
+    selectAllCheckboxes(
+      "triangleType"
+    );
+  });
+
+$("#selectAllModesButton")
+  .addEventListener("click", () => {
+    selectAllCheckboxes(
+      "questionMode"
+    );
+  });
+
+openSettingsButton.addEventListener(
+  "click",
+  openGameSettings
+);
+
+closeSettingsButton.addEventListener(
+  "click",
+  cancelGameSettings
+);
+
+cancelSettingsButton.addEventListener(
+  "click",
+  cancelGameSettings
+);
+
+saveSettingsButton.addEventListener(
+  "click",
+  saveGameSettings
+);
+
+startButton.addEventListener(
+  "click",
+  startGame
+);
+
+checkButton.addEventListener(
+  "click",
+  checkCurrentAnswer
+);
+
+typedAnswerInput.addEventListener(
+  "keydown",
+  (event) => {
+    if (
+      event.key === "Enter" &&
+      !game.questionResolved
+    ) {
+      checkCurrentAnswer();
+    }
+  }
+);
+
+solutionButton.addEventListener(
+  "click",
+  openCurrentSolution
+);
+
+referenceButton.addEventListener(
+  "click",
+  () => {
+    openModal(referenceModal);
+  }
+);
+
+gameReferenceButton.addEventListener(
+  "click",
+  () => {
+    openModal(referenceModal);
+  }
+);
+
+closeReferenceButton.addEventListener(
+  "click",
+  () => {
+    closeModal(referenceModal);
+  }
+);
+
+closeSolutionButton.addEventListener(
+  "click",
+  () => {
+    closeModal(solutionModal);
+  }
+);
+
+solutionContinueButton.addEventListener(
+  "click",
+  () => {
+    closeModal(solutionModal);
+  }
+);
+
+quitButton.addEventListener(
+  "click",
+  () => {
+    openModal(confirmModal);
+  }
+);
+
+cancelQuitButton.addEventListener(
+  "click",
+  () => {
+    closeModal(confirmModal);
+  }
+);
+
+confirmQuitButton.addEventListener(
+  "click",
+  () => {
+    closeModal(confirmModal);
+    clearTimer();
+    switchScreen(setupScreen);
+  }
+);
+
+playAgainButton.addEventListener(
+  "click",
+  () => {
+    resetGameState();
+    switchScreen(gameScreen);
+
+    gameModeBadge.textContent =
+      createGameModeLabel();
+
+    loadNextQuestion();
+  }
+);
+
+changeSettingsButton.addEventListener(
+  "click",
+  () => {
+    clearTimer();
+    switchScreen(setupScreen);
+  }
+);
+
+[
+  referenceModal,
+  solutionModal,
+  confirmModal
+].forEach((modal) => {
+  modal.addEventListener(
+    "click",
+    (event) => {
+      if (event.target === modal) {
+        closeModal(modal);
+      }
+    }
+  );
+});
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+
+    if (
+      settingsModal.classList.contains(
+        "open"
+      )
+    ) {
+      cancelGameSettings();
+      return;
+    }
+
+    const openModalElement = $(
+      ".modal-overlay.open"
+    );
+
+    if (openModalElement) {
+      closeModal(openModalElement);
+    }
+  }
+);
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+renderStaticDiagrams();
+syncSetupVisuals();
+updateSettingsSummary();
+updateStats();
+
+
+  </script>
+</body>
+</html>
